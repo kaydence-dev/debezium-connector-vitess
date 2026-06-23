@@ -20,12 +20,11 @@ import java.util.List;
 import org.apache.kafka.connect.data.Field;
 import org.apache.kafka.connect.data.Schema;
 import org.apache.kafka.connect.data.SchemaBuilder;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import io.debezium.connector.vitess.connection.VStreamOutputMessageDecoder;
 import io.debezium.junit.logging.LogInterceptor;
-import io.debezium.openlineage.DebeziumOpenLineageEmitter;
 import io.debezium.relational.Column;
 import io.debezium.relational.CustomConverterRegistry;
 import io.debezium.relational.Table;
@@ -39,17 +38,15 @@ import io.vitess.proto.Query;
 
 import binlogdata.Binlogdata;
 
-public class VitessValueConverterTest {
+class VitessValueConverterTest {
 
     private VitessDatabaseSchema schema;
     private VitessConnectorConfig config;
     private VitessValueConverter converter;
     private VStreamOutputMessageDecoder decoder;
 
-    @Before
-    public void before() {
-
-        DebeziumOpenLineageEmitter.init(TestHelper.defaultConfig().build().asMap(), "test_server");
+    @BeforeEach
+    protected void before() {
 
         config = new VitessConnectorConfig(TestHelper.defaultConfig().build());
         converter = new VitessValueConverter(
@@ -63,7 +60,8 @@ public class VitessValueConverterTest {
         schema = new VitessDatabaseSchema(
                 config,
                 SchemaNameAdjuster.create(),
-                (TopicNamingStrategy) DefaultTopicNamingStrategy.create(config), new CustomConverterRegistry(Collections.emptyList()));
+                (TopicNamingStrategy) DefaultTopicNamingStrategy.create(config), new CustomConverterRegistry(Collections.emptyList()),
+                new VitessTaskContext(config.getConfig(), config));
         decoder = new VStreamOutputMessageDecoder(schema);
     }
 
@@ -114,7 +112,7 @@ public class VitessValueConverterTest {
     }
 
     @Test
-    public void shouldGetInt64SchemaBuilderForTime() throws InterruptedException {
+    protected void shouldGetInt64SchemaBuilderForTime() throws InterruptedException {
         decoder.processMessage(temporalFieldEvent(), null, null, false);
         Table table = schema.tableFor(TestHelper.defaultTableId());
 
@@ -125,7 +123,7 @@ public class VitessValueConverterTest {
     }
 
     @Test
-    public void shouldGetYearSchemaBuilderForYear() throws InterruptedException {
+    protected void shouldGetYearSchemaBuilderForYear() throws InterruptedException {
         decoder.processMessage(temporalFieldEvent(), null, null, false);
         Table table = schema.tableFor(TestHelper.defaultTableId());
 
@@ -136,7 +134,7 @@ public class VitessValueConverterTest {
     }
 
     @Test
-    public void shouldConverterWorkForTimeColumn() throws InterruptedException {
+    protected void shouldConverterWorkForTimeColumn() throws InterruptedException {
         decoder.processMessage(temporalFieldEvent(), null, null, false);
         Table table = schema.tableFor(TestHelper.defaultTableId());
 
@@ -149,7 +147,7 @@ public class VitessValueConverterTest {
     }
 
     @Test
-    public void shouldConverterWorkForEnumColumnString() throws InterruptedException {
+    protected void shouldConverterWorkForEnumColumnString() throws InterruptedException {
         decoder.processMessage(enumFieldEventString(), null, null, true);
         Table table = schema.tableFor(TestHelper.defaultTableId());
 
@@ -162,7 +160,7 @@ public class VitessValueConverterTest {
     }
 
     @Test
-    public void shouldConverterReturnEmptyStringForInvalid() throws InterruptedException {
+    protected void shouldConverterReturnEmptyStringForInvalid() throws InterruptedException {
         decoder.processMessage(enumFieldEventString(), null, null, true);
         Table table = schema.tableFor(TestHelper.defaultTableId());
 
@@ -174,7 +172,7 @@ public class VitessValueConverterTest {
     }
 
     @Test
-    public void shouldConverterWorkForEnumColumnIntToString() throws InterruptedException {
+    protected void shouldConverterWorkForEnumColumnIntToString() throws InterruptedException {
         decoder.processMessage(enumFieldEventInt(), null, null, false);
         Table table = schema.tableFor(TestHelper.defaultTableId());
 
@@ -188,7 +186,7 @@ public class VitessValueConverterTest {
     }
 
     @Test
-    public void shouldConverterWorkForSetColumnString() throws InterruptedException {
+    protected void shouldConverterWorkForSetColumnString() throws InterruptedException {
         decoder.processMessage(enumFieldEventString(), null, null, true);
         Table table = schema.tableFor(TestHelper.defaultTableId());
 
@@ -201,7 +199,7 @@ public class VitessValueConverterTest {
     }
 
     @Test
-    public void shouldConverterWorkForSetColumnIntToString() throws InterruptedException {
+    protected void shouldConverterWorkForSetColumnIntToString() throws InterruptedException {
         decoder.processMessage(enumFieldEventInt(), null, null, false);
         Table table = schema.tableFor(TestHelper.defaultTableId());
 
@@ -214,7 +212,7 @@ public class VitessValueConverterTest {
     }
 
     @Test
-    public void shouldConverterWorkForDatetimeColumn() throws InterruptedException {
+    protected void shouldConverterWorkForDatetimeColumn() throws InterruptedException {
         decoder.processMessage(temporalFieldEvent(), null, null, false);
         Table table = schema.tableFor(TestHelper.defaultTableId());
 
@@ -229,7 +227,7 @@ public class VitessValueConverterTest {
     }
 
     @Test
-    public void shouldConvertStringToDuration() {
+    protected void shouldConvertStringToDuration() {
         assertThat(VitessValueConverter.stringToDuration("01:02:03")).isEqualTo(Duration.ofSeconds(1 * 60 * 60 + 2 * 60 + 3));
         assertThat(VitessValueConverter.stringToDuration("01:02:03.1")).isEqualTo(Duration.ofMillis((1 * 60 * 60 + 2 * 60 + 3) * 1000 + 100));
         assertThat(VitessValueConverter.stringToDuration("01:02:03.12")).isEqualTo(Duration.ofMillis((1 * 60 * 60 + 2 * 60 + 3) * 1000 + 120));
@@ -243,13 +241,13 @@ public class VitessValueConverterTest {
     }
 
     @Test
-    public void shouldConvertStringToLocalDate() {
+    protected void shouldConvertStringToLocalDate() {
         assertThat(VitessValueConverter.stringToLocalDate("2020-02-12")).isEqualTo(LocalDate.of(2020, 2, 12));
         assertThat(VitessValueConverter.stringToLocalDate("9999-12-31")).isEqualTo(LocalDate.of(9999, 12, 31));
     }
 
     @Test
-    public void shouldConvertStringToTimestamp() {
+    protected void shouldConvertStringToTimestamp() {
         assertThat(VitessValueConverter.stringToTimestamp("2000-01-01 00:00:00")).isEqualTo(
                 Timestamp.valueOf(LocalDate.of(2000, 1, 1).atStartOfDay()));
         assertThat(VitessValueConverter.stringToTimestamp("2000-01-01 00:00:00.1")).isEqualTo(
@@ -267,7 +265,7 @@ public class VitessValueConverterTest {
     }
 
     @Test
-    public void shouldConvertInvalidValueToLocalData() {
+    protected void shouldConvertInvalidValueToLocalData() {
         final LogInterceptor logInterceptor = new LogInterceptor(VitessValueConverter.class.getName() + ".invalid_value");
         assertThat(VitessValueConverter.stringToLocalDate("0000-00-00")).isNull();
         assertThat(logInterceptor.containsMessage("Invalid value")).isTrue();

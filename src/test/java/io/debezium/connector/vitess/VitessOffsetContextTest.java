@@ -10,8 +10,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Map;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -23,7 +23,7 @@ import io.debezium.pipeline.txmetadata.TransactionContext;
 import io.debezium.util.Clock;
 import io.debezium.util.Collect;
 
-public class VitessOffsetContextTest {
+class VitessOffsetContextTest {
 
     private static final String TEST_KEYSPACE = "test_keyspace";
     private static final String TEST_SHARD = "-80";
@@ -42,8 +42,8 @@ public class VitessOffsetContextTest {
     private VitessOffsetContext.Loader loader;
     private VitessOffsetContext offsetContext;
 
-    @Before
-    public void before() {
+    @BeforeEach
+    protected void before() {
         loader = new VitessOffsetContext.Loader(
                 new VitessConnectorConfig(TestHelper.defaultConfig().build()));
 
@@ -51,7 +51,7 @@ public class VitessOffsetContextTest {
     }
 
     @Test
-    public void shouldBeAbleToLoadFromOffset() {
+    protected void shouldBeAbleToLoadFromOffset() {
         // verify outcome
         assertThat(offsetContext).isNotNull();
         assertThat(offsetContext.getRestartVgtid()).isEqualTo(Vgtid.of(
@@ -62,7 +62,7 @@ public class VitessOffsetContextTest {
     }
 
     @Test
-    public void shouldRotateToNewVGgtid() {
+    protected void shouldRotateToNewVGgtid() {
         // exercise SUT
         offsetContext.rotateVgtid(
                 Vgtid.of(
@@ -80,14 +80,14 @@ public class VitessOffsetContextTest {
     }
 
     @Test
-    public void shouldBeAbleToConvertToOffset() {
+    protected void shouldBeAbleToConvertToOffset() {
         Map<String, ?> offset = offsetContext.getOffset();
         assertThat(offset).isNotNull();
         assertThat(offset.get(SourceInfo.VGTID_KEY)).isEqualTo(VGTID_JSON);
     }
 
     @Test
-    public void shouldResetToNewVGgtid() {
+    protected void shouldResetToNewVGgtid() {
         // exercise SUT
         offsetContext.resetVgtid(
                 Vgtid.of(
@@ -105,7 +105,7 @@ public class VitessOffsetContextTest {
     }
 
     @Test
-    public void shouldLoadVitessOrderedTransactionContext() throws JsonProcessingException {
+    protected void shouldLoadVitessOrderedTransactionContext() throws JsonProcessingException {
         VitessConnectorConfig config = new VitessConnectorConfig(
                 TestHelper.defaultConfig()
                         .with(VitessConnectorConfig.TRANSACTION_METADATA_FACTORY, VitessOrderedTransactionMetadataFactory.class)
@@ -134,7 +134,7 @@ public class VitessOffsetContextTest {
     }
 
     @Test
-    public void shouldLoadVitessOrderedTransactionContextWithInheritEpoch() throws JsonProcessingException {
+    protected void shouldLoadVitessOrderedTransactionContextWithInheritEpoch() throws JsonProcessingException {
         VitessConnectorConfig config = new VitessConnectorConfig(
                 TestHelper.defaultConfig()
                         .with(VitessConnectorConfig.TRANSACTION_METADATA_FACTORY, VitessOrderedTransactionMetadataFactory.class)
@@ -160,7 +160,7 @@ public class VitessOffsetContextTest {
     }
 
     @Test
-    public void shouldGetInitialVitessOrderedTransactionContext() {
+    protected void shouldGetInitialVitessOrderedTransactionContext() {
         VitessConnectorConfig config = new VitessConnectorConfig(
                 TestHelper.defaultConfig()
                         .with(VitessConnectorConfig.TRANSACTION_METADATA_FACTORY, VitessOrderedTransactionMetadataFactory.class)
@@ -174,7 +174,7 @@ public class VitessOffsetContextTest {
     }
 
     @Test
-    public void shouldGetInitialVitessOrderedTransactionContextWithInheritEpoch() {
+    protected void shouldGetInitialVitessOrderedTransactionContextWithInheritEpoch() {
         VitessConnectorConfig config = new VitessConnectorConfig(
                 TestHelper.defaultConfig()
                         .with(VitessConnectorConfig.TRANSACTION_METADATA_FACTORY, VitessOrderedTransactionMetadataFactory.class)

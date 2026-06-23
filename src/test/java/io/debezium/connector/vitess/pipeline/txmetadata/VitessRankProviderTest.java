@@ -9,12 +9,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.math.BigDecimal;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-public class VitessRankProviderTest {
+class VitessRankProviderTest {
 
     @Test
-    public void shouldGetRankOneHost() {
+    protected void shouldGetRankOneHost() {
         String txId = "host1:1-4";
         BigDecimal rank = VitessRankProvider.getRank(txId);
         assertThat(rank).isEqualTo(new BigDecimal(4));

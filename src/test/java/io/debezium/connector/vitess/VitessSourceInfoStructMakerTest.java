@@ -10,12 +10,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import org.apache.kafka.connect.data.Schema;
 import org.apache.kafka.connect.data.Struct;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.debezium.relational.TableId;
 import io.debezium.util.Collect;
 
-public class VitessSourceInfoStructMakerTest {
+class VitessSourceInfoStructMakerTest {
     private static final String TEST_KEYSPACE = "test_keyspace";
     private static final String TEST_SHARD = "-80";
     private static final String TEST_GTID = "MySQL56/a790d864-9ba1-11ea-99f6-0242ac11000a:1-1513";
@@ -31,7 +31,7 @@ public class VitessSourceInfoStructMakerTest {
             TEST_GTID2);
 
     @Test
-    public void shouldGetCorrectSourceInfoSchema() {
+    protected void shouldGetCorrectSourceInfoSchema() {
         VitessSourceInfoStructMaker structMaker = new VitessSourceInfoStructMaker();
         structMaker.init(
                 "test_connector",
@@ -50,7 +50,7 @@ public class VitessSourceInfoStructMakerTest {
     }
 
     @Test
-    public void shouldGetCorrectSourceInfoStruct() {
+    protected void shouldGetCorrectSourceInfoStruct() {
         // setup fixture
         String schemaName = "test_schema";
         String tableName = "test_table";

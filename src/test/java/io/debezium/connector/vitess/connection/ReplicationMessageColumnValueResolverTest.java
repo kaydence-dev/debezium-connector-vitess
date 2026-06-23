@@ -14,16 +14,16 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.debezium.connector.vitess.AnonymousValue;
 import io.debezium.connector.vitess.VitessType;
 import io.debezium.jdbc.TemporalPrecisionMode;
 
-public class ReplicationMessageColumnValueResolverTest {
+class ReplicationMessageColumnValueResolverTest {
 
     @Test
-    public void shouldResolveIntToInt() {
+    protected void shouldResolveIntToInt() {
         Object resolvedJavaValue = ReplicationMessageColumnValueResolver.resolveValue(
                 new VitessType(AnonymousValue.getString(), Types.INTEGER),
                 new VitessColumnValue("10".getBytes()),
@@ -33,7 +33,7 @@ public class ReplicationMessageColumnValueResolverTest {
     }
 
     @Test
-    public void shouldResolveSmallIntToShort() {
+    protected void shouldResolveSmallIntToShort() {
         Object resolvedJavaValue = ReplicationMessageColumnValueResolver.resolveValue(
                 new VitessType(AnonymousValue.getString(), Types.SMALLINT),
                 new VitessColumnValue("10".getBytes()),
@@ -43,7 +43,7 @@ public class ReplicationMessageColumnValueResolverTest {
     }
 
     @Test
-    public void shouldResolveBigIntToLong() {
+    protected void shouldResolveBigIntToLong() {
         Object resolvedJavaValue = ReplicationMessageColumnValueResolver.resolveValue(
                 new VitessType(AnonymousValue.getString(), Types.BIGINT),
                 new VitessColumnValue("10".getBytes()),
@@ -53,7 +53,7 @@ public class ReplicationMessageColumnValueResolverTest {
     }
 
     @Test
-    public void shouldResolveVarcharToString() {
+    protected void shouldResolveVarcharToString() {
         Object resolvedJavaValue = ReplicationMessageColumnValueResolver.resolveValue(
                 new VitessType(AnonymousValue.getString(), Types.VARCHAR),
                 new VitessColumnValue("foo".getBytes()),
@@ -63,7 +63,7 @@ public class ReplicationMessageColumnValueResolverTest {
     }
 
     @Test
-    public void shouldResolveBlobToBytes() {
+    protected void shouldResolveBlobToBytes() {
         Object resolvedJavaValue = ReplicationMessageColumnValueResolver.resolveValue(
                 new VitessType(AnonymousValue.getString(), Types.BLOB),
                 new VitessColumnValue("foo".getBytes()),
@@ -73,7 +73,7 @@ public class ReplicationMessageColumnValueResolverTest {
     }
 
     @Test
-    public void shouldResolveBinaryToBytes() {
+    protected void shouldResolveBinaryToBytes() {
         Object resolvedJavaValue = ReplicationMessageColumnValueResolver.resolveValue(
                 new VitessType(AnonymousValue.getString(), Types.BINARY),
                 new VitessColumnValue("foo".getBytes()),
@@ -83,7 +83,7 @@ public class ReplicationMessageColumnValueResolverTest {
     }
 
     @Test
-    public void shouldResolveFloatToFloat() {
+    protected void shouldResolveFloatToFloat() {
         Object resolvedJavaValue = ReplicationMessageColumnValueResolver.resolveValue(
                 new VitessType(AnonymousValue.getString(), Types.FLOAT),
                 new VitessColumnValue("1.1".getBytes()),
@@ -93,7 +93,7 @@ public class ReplicationMessageColumnValueResolverTest {
     }
 
     @Test
-    public void shouldResolveDoubleToDouble() {
+    protected void shouldResolveDoubleToDouble() {
         Object resolvedJavaValue = ReplicationMessageColumnValueResolver.resolveValue(
                 new VitessType(AnonymousValue.getString(), Types.DOUBLE),
                 new VitessColumnValue("1.1".getBytes()),
@@ -103,7 +103,7 @@ public class ReplicationMessageColumnValueResolverTest {
     }
 
     @Test
-    public void shouldResolveUnknownToStringWhenNeeded() {
+    protected void shouldResolveUnknownToStringWhenNeeded() {
         Object resolvedJavaValue = ReplicationMessageColumnValueResolver.resolveValue(
                 new VitessType(AnonymousValue.getString(), Types.OTHER),
                 new VitessColumnValue("foo".getBytes()),
@@ -113,7 +113,7 @@ public class ReplicationMessageColumnValueResolverTest {
     }
 
     @Test
-    public void shouldResolveUnknownToNullWhenNeeded() {
+    protected void shouldResolveUnknownToNullWhenNeeded() {
         Object resolvedJavaValue = ReplicationMessageColumnValueResolver.resolveValue(
                 new VitessType(AnonymousValue.getString(), Types.OTHER),
                 new VitessColumnValue("foo".getBytes()),
@@ -123,7 +123,7 @@ public class ReplicationMessageColumnValueResolverTest {
     }
 
     @Test
-    public void shouldResolveTimeToDuration() {
+    protected void shouldResolveTimeToDuration() {
         Object resolvedJavaValue = ReplicationMessageColumnValueResolver.resolveValue(
                 new VitessType(AnonymousValue.getString(), Types.TIME),
                 new VitessColumnValue("01:02:03".getBytes()),
@@ -133,7 +133,7 @@ public class ReplicationMessageColumnValueResolverTest {
     }
 
     @Test
-    public void shouldResolveTimeToString() {
+    protected void shouldResolveTimeToString() {
         String timeString = "01:02:03";
         Object resolvedJavaValue = ReplicationMessageColumnValueResolver.resolveValue(
                 new VitessType(AnonymousValue.getString(), Types.TIME),
@@ -144,7 +144,7 @@ public class ReplicationMessageColumnValueResolverTest {
     }
 
     @Test
-    public void shouldResolveTimeToDurationMilliseconds() {
+    protected void shouldResolveTimeToDurationMilliseconds() {
         Object resolvedJavaValue = ReplicationMessageColumnValueResolver.resolveValue(
                 new VitessType(AnonymousValue.getString(), Types.TIME),
                 new VitessColumnValue("01:02:03.666".getBytes()),
@@ -154,7 +154,7 @@ public class ReplicationMessageColumnValueResolverTest {
     }
 
     @Test
-    public void shouldResolveTimeToDurationPrecisionTwo() {
+    protected void shouldResolveTimeToDurationPrecisionTwo() {
         Object resolvedJavaValue = ReplicationMessageColumnValueResolver.resolveValue(
                 new VitessType(AnonymousValue.getString(), Types.TIME),
                 new VitessColumnValue("01:02:03.66".getBytes()),
@@ -164,7 +164,7 @@ public class ReplicationMessageColumnValueResolverTest {
     }
 
     @Test
-    public void shouldResolveDateToLocalDate() {
+    protected void shouldResolveDateToLocalDate() {
         String date = "2020-02-12";
         LocalDate expectedDate = LocalDate.parse(date);
         Object resolvedJavaValue = ReplicationMessageColumnValueResolver.resolveValue(
@@ -176,7 +176,7 @@ public class ReplicationMessageColumnValueResolverTest {
     }
 
     @Test
-    public void shouldResolveDateToString() {
+    protected void shouldResolveDateToString() {
         String date = "2020-02-12";
         Object resolvedJavaValue = ReplicationMessageColumnValueResolver.resolveValue(
                 new VitessType(AnonymousValue.getString(), Types.DATE),
@@ -187,7 +187,7 @@ public class ReplicationMessageColumnValueResolverTest {
     }
 
     @Test
-    public void shouldResolveYearToInt() {
+    protected void shouldResolveYearToInt() {
         String year = "2020";
         Object resolvedJavaValue = ReplicationMessageColumnValueResolver.resolveValue(
                 new VitessType(AnonymousValue.getString(), Types.INTEGER),
@@ -198,7 +198,7 @@ public class ReplicationMessageColumnValueResolverTest {
     }
 
     @Test
-    public void shouldResolveTimestampToString() {
+    protected void shouldResolveTimestampToString() {
         Object resolvedJavaValue = ReplicationMessageColumnValueResolver.resolveValue(
                 new VitessType(AnonymousValue.getString(), Types.TIMESTAMP_WITH_TIMEZONE),
                 new VitessColumnValue("2020-02-12 01:02:03.1234".getBytes()),
@@ -208,7 +208,7 @@ public class ReplicationMessageColumnValueResolverTest {
     }
 
     @Test
-    public void shouldResolveDatetimeToDurationSeconds() {
+    protected void shouldResolveDatetimeToDurationSeconds() {
         String timestampString = "2020-02-12 01:02:03";
         LocalDateTime timestamp = LocalDateTime.parse(timestampString, DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
         Timestamp expectedTimestamp = Timestamp.valueOf(timestamp);
@@ -221,7 +221,7 @@ public class ReplicationMessageColumnValueResolverTest {
     }
 
     @Test
-    public void shouldResolveDatetimeToString() {
+    protected void shouldResolveDatetimeToString() {
         String datetimeString = "2020-02-12 01:02:03";
         Object resolvedJavaValue = ReplicationMessageColumnValueResolver.resolveValue(
                 // Datetime gets mapped to Types.TIMESTAMP by VitessType
@@ -233,7 +233,7 @@ public class ReplicationMessageColumnValueResolverTest {
     }
 
     @Test
-    public void shouldResolveDatetimeToDurationPrecisionFour() {
+    protected void shouldResolveDatetimeToDurationPrecisionFour() {
         String timestampString = "2020-02-12 01:02:03.1234";
         LocalDateTime timestamp = LocalDateTime.parse(timestampString, DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSS"));
         Timestamp expectedTimestamp = Timestamp.valueOf(timestamp);
@@ -246,7 +246,7 @@ public class ReplicationMessageColumnValueResolverTest {
     }
 
     @Test
-    public void shouldResolveDatetimeToDurationMicros() {
+    protected void shouldResolveDatetimeToDurationMicros() {
         String timestampString = "2020-02-12 01:02:03.123456";
         LocalDateTime timestamp = LocalDateTime.parse(timestampString, DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS"));
         Timestamp expectedTimestamp = Timestamp.valueOf(timestamp);

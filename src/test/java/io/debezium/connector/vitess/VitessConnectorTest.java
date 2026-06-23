@@ -15,10 +15,10 @@ import static io.debezium.connector.vitess.TestHelper.VGTID_JSON_SHARD1;
 import static io.debezium.connector.vitess.TestHelper.VGTID_JSON_SHARD2;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.junit.Assert.assertArrayEquals;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -42,7 +42,7 @@ import org.apache.kafka.connect.storage.OffsetBackingStore;
 import org.apache.kafka.connect.storage.OffsetStorageReader;
 import org.apache.kafka.connect.storage.OffsetStorageReaderImpl;
 import org.apache.kafka.connect.storage.OffsetStorageWriter;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -59,22 +59,22 @@ import io.debezium.pipeline.spi.Offsets;
 import io.debezium.util.Collect;
 import io.debezium.util.Testing;
 
-public class VitessConnectorTest {
+class VitessConnectorTest {
     private static final Logger LOGGER = LoggerFactory.getLogger(VitessConnectorTest.class);
 
     @Test
-    public void shouldReturnConfigurationNames() {
+    protected void shouldReturnConfigurationNames() {
         ConfigDef configDef = new VitessConnector().config();
         assertThat(configDef).isNotNull();
     }
 
     @Test
-    public void shouldReturnVersion() {
+    protected void shouldReturnVersion() {
         assertThat(new VitessConnector().version()).isNotNull();
     }
 
     @Test
-    public void testTaskConfigsSingle() {
+    protected void testTaskConfigsSingle() {
         VitessConnector connector = new VitessConnector();
         Map<String, String> props = new HashMap<>() {
             {
@@ -88,7 +88,7 @@ public class VitessConnectorTest {
     }
 
     @Test
-    public void testTaskConfigsNegativeOffsetStorageModeUnset() {
+    protected void testTaskConfigsNegativeOffsetStorageModeUnset() {
         VitessConnector connector = new VitessConnector();
         Map<String, String> props = new HashMap<>() {
             {
@@ -107,7 +107,7 @@ public class VitessConnectorTest {
     }
 
     @Test
-    public void testTaskConfigsNegativeOffsetStorageModeFalse() {
+    protected void testTaskConfigsNegativeOffsetStorageModeFalse() {
         VitessConnector connector = new VitessConnector();
         Map<String, String> props = new HashMap<>() {
             {
@@ -127,7 +127,7 @@ public class VitessConnectorTest {
     }
 
     @Test
-    public void testTaskConfigsOffsetStorageModeSingle() {
+    protected void testTaskConfigsOffsetStorageModeSingle() {
         VitessConnector connector = new VitessConnector();
         Map<String, String> props = new HashMap<>() {
             {
@@ -160,7 +160,7 @@ public class VitessConnectorTest {
     }
 
     @Test
-    public void testTaskConfigsOffsetStorageModeSingleWithOrderMetadata() {
+    protected void testTaskConfigsOffsetStorageModeSingleWithOrderMetadata() {
         VitessConnector connector = new VitessConnector();
         Map<String, String> props = new HashMap<>() {
             {
@@ -200,7 +200,7 @@ public class VitessConnectorTest {
     }
 
     @Test
-    public void testTaskConfigsSingleTaskMultipleShards() {
+    protected void testTaskConfigsSingleTaskMultipleShards() {
         VitessConnector connector = new VitessConnector();
         List<String> shards = Arrays.asList("-01", "01-");
         String shardCsv = String.join(",", shards);
@@ -229,7 +229,7 @@ public class VitessConnectorTest {
     }
 
     @Test
-    public void testTaskConfigsSingleTaskMultipleShardsOrderMetadata() {
+    protected void testTaskConfigsSingleTaskMultipleShardsOrderMetadata() {
         VitessConnector connector = new VitessConnector();
         List<String> shards = Arrays.asList("-01", "01-");
         String shardCsv = String.join(",", shards);
@@ -258,7 +258,7 @@ public class VitessConnectorTest {
     }
 
     @Test
-    public void testTaskConfigsSingleTaskMultipleShardsMultipleTasks() {
+    protected void testTaskConfigsSingleTaskMultipleShardsMultipleTasks() {
         VitessConnector connector = new VitessConnector();
         List<String> shards = Arrays.asList("-80", "80-90", "90-");
         String shardCsv = String.join(",", shards);
@@ -298,7 +298,7 @@ public class VitessConnectorTest {
     }
 
     @Test
-    public void testScaleDownTasks() {
+    protected void testScaleDownTasks() {
         List<String> shards = Arrays.asList(TEST_SHARD1, TEST_SHARD2);
         int prevNumTasks = 2;
         int prevGen = 0;
@@ -316,7 +316,7 @@ public class VitessConnectorTest {
     }
 
     @Test
-    public void testTaskConfigsSingleTaskMultipleShardsMultipleTasksOrderMetadata() {
+    protected void testTaskConfigsSingleTaskMultipleShardsMultipleTasksOrderMetadata() {
         VitessConnector connector = new VitessConnector();
         List<String> shards = Arrays.asList("-80", "80-90", "90-");
         String shardCsv = String.join(",", shards);
@@ -367,7 +367,7 @@ public class VitessConnectorTest {
     }
 
     @Test
-    public void testTaskConfigsSingleTaskMultipleShardsMismatchedGtidsMultipleTasks() {
+    protected void testTaskConfigsSingleTaskMultipleShardsMismatchedGtidsMultipleTasks() {
         VitessConnector connector = new VitessConnector();
         List<String> shards = Arrays.asList("-80", "80-90", "90-");
         String shardCsv = String.join(",", shards);
@@ -393,7 +393,7 @@ public class VitessConnectorTest {
     }
 
     @Test
-    public void testTaskConfigsValidatesDeprecatedConfig() {
+    protected void testTaskConfigsValidatesDeprecatedConfig() {
         LogInterceptor interceptor = new LogInterceptor(VitessConnectorConfig.class);
         VitessConnector connector = new VitessConnector();
         List<String> shards = Arrays.asList("-80", "80-90");
@@ -421,7 +421,7 @@ public class VitessConnectorTest {
     }
 
     @Test
-    public void testTaskConfigsMultipleTasksNoShardsMultipleGtids() {
+    protected void testTaskConfigsMultipleTasksNoShardsMultipleGtids() {
         VitessConnector connector = new VitessConnector();
         String vgtid = VgtidTest.VGTID_JSON;
         int maxTasks = 2;
@@ -444,7 +444,7 @@ public class VitessConnectorTest {
     }
 
     @Test
-    public void testTaskConfigsSingleTaskNoShardsNoGtidsMultipleTasks() {
+    protected void testTaskConfigsSingleTaskNoShardsNoGtidsMultipleTasks() {
         VitessConnector connector = new VitessConnector();
         int maxTasks = 2;
         Map<String, String> props = new HashMap<>() {
@@ -464,7 +464,7 @@ public class VitessConnectorTest {
     }
 
     @Test
-    public void testTaskConfigsMultipleTasksMultipleShardsMultipleGtids() {
+    protected void testTaskConfigsMultipleTasksMultipleShardsMultipleGtids() {
         VitessConnector connector = new VitessConnector();
         List<String> shards = Arrays.asList("-70", "70-80", "80-90", "90-");
         List<String> gtids = Arrays.asList(TestHelper.TEST_GTID, Vgtid.CURRENT_GTID, TestHelper.TEST_GTID, Vgtid.CURRENT_GTID);
@@ -512,7 +512,7 @@ public class VitessConnectorTest {
     }
 
     @Test
-    public void testTaskConfigsSingleTaskMultipleShardsMultipleGtids() {
+    protected void testTaskConfigsSingleTaskMultipleShardsMultipleGtids() {
         VitessConnector connector = new VitessConnector();
         List<String> shards = Arrays.asList("-01", "01-");
         String shardCsv = String.join(",", shards);
@@ -542,7 +542,7 @@ public class VitessConnectorTest {
     }
 
     @Test
-    public void testTaskConfigsReadGtidWithoutTablePKs() {
+    protected void testTaskConfigsReadGtidWithoutTablePKs() {
         VitessConnector connector = new VitessConnector();
         List<String> shards = Arrays.asList("-80", "80-");
         String shardCsv = String.join(",", shards);
@@ -572,7 +572,7 @@ public class VitessConnectorTest {
     }
 
     @Test
-    public void testTaskConfigsSingleTaskMultipleShardsMismatchedGtids() {
+    protected void testTaskConfigsSingleTaskMultipleShardsMismatchedGtids() {
         VitessConnector connector = new VitessConnector();
         List<String> shards = Arrays.asList("-01", "01-");
         String vgtid = VgtidTest.VGTID_JSON;
@@ -595,7 +595,7 @@ public class VitessConnectorTest {
     }
 
     @Test
-    public void testTaskConfigsSingleTaskMultipleShardsSnapshotInitial() {
+    protected void testTaskConfigsSingleTaskMultipleShardsSnapshotInitial() {
         VitessConnector connector = new VitessConnector();
         List<String> shards = Arrays.asList("-01", "01-");
         String shardCsv = String.join(",", shards);
@@ -623,7 +623,7 @@ public class VitessConnectorTest {
     }
 
     @Test
-    public void testTaskConfigsOffsetStorageModeDouble() {
+    protected void testTaskConfigsOffsetStorageModeDouble() {
         VitessConnector connector = new VitessConnector();
         Map<String, String> props = new HashMap<>() {
             {
@@ -661,7 +661,7 @@ public class VitessConnectorTest {
     }
 
     @Test
-    public void testTaskConfigsOffsetStorageModeDoubleOrderMetadata() {
+    protected void testTaskConfigsOffsetStorageModeDoubleOrderMetadata() {
         VitessConnector connector = new VitessConnector();
         Map<String, String> props = new HashMap<>() {
             {
@@ -709,7 +709,7 @@ public class VitessConnectorTest {
     }
 
     @Test
-    public void testMultiTaskOnlyAllowedWithOffsetStoragePerTask() {
+    protected void testMultiTaskOnlyAllowedWithOffsetStoragePerTask() {
         Map<String, String> props = new HashMap<>() {
             {
                 put("connector.class", "io.debezium.connector.vitess.VitessConnector");
@@ -734,7 +734,7 @@ public class VitessConnectorTest {
     }
 
     @Test
-    public void testValidatesConnection() {
+    protected void testValidatesConnection() {
         Map<String, String> props = new HashMap<>() {
             {
                 put("connector.class", "io.debezium.connector.vitess.VitessConnector");
@@ -759,7 +759,7 @@ public class VitessConnectorTest {
     }
 
     @Test
-    public void testTaskConfigsNegativeOffsetStorageTaskKeyGen() {
+    protected void testTaskConfigsNegativeOffsetStorageTaskKeyGen() {
         Map<String, String> props = new HashMap<>() {
             {
                 put(VitessConnectorConfig.OFFSET_STORAGE_PER_TASK.name(), "true");
@@ -775,7 +775,7 @@ public class VitessConnectorTest {
     }
 
     @Test
-    public void testTaskConfigsNegativePrevNumTasks() {
+    protected void testTaskConfigsNegativePrevNumTasks() {
         Map<String, String> props = new HashMap<>() {
             {
                 put("key", "value");
@@ -793,7 +793,7 @@ public class VitessConnectorTest {
     }
 
     @Test
-    public void testTaskConfigsSameNumTasks() {
+    protected void testTaskConfigsSameNumTasks() {
         VitessConnector connector = new VitessConnector();
         connector.initialize(new ContextHelper().getSourceConnectorContext());
         Map<String, String> props = new HashMap<>() {
@@ -819,7 +819,7 @@ public class VitessConnectorTest {
     }
 
     @Test
-    public void testTaskConfigsOffsetMigrationSingle() {
+    protected void testTaskConfigsOffsetMigrationSingle() {
         List<String> shards = Arrays.asList("s0", "s1");
         List<String> gtidStrs = Arrays.asList("gtid0", "gtid1");
         Vgtid vgtid0 = VitessReplicationConnection.buildVgtid(TEST_UNSHARDED_KEYSPACE, shards, gtidStrs);
@@ -838,7 +838,7 @@ public class VitessConnectorTest {
     }
 
     @Test
-    public void testTaskConfigsOffsetMigrationDouble() {
+    protected void testTaskConfigsOffsetMigrationDouble() {
         List<String> shards = Arrays.asList("s0", "s1");
         List<String> gtidStrs = Arrays.asList("gtid0", "gtid1");
         Map<String, String> expectedGtidPerShard = Collect.hashMapOf("s0", "gtid0", "s1", "gtid1");
@@ -863,7 +863,7 @@ public class VitessConnectorTest {
     }
 
     @Test
-    public void testTaskConfigsOffsetMigrationDoubleFromServerToPerTaskOrderMetadata() {
+    protected void testTaskConfigsOffsetMigrationDoubleFromServerToPerTaskOrderMetadata() {
         List<String> shards = Arrays.asList("s0", "s1");
         List<String> gtidStrs = Arrays.asList("gtid0", "gtid1");
         Map<String, String> expectedGtidPerShard = Collect.hashMapOf("s0", "gtid0", "s1", "gtid1");
@@ -899,7 +899,7 @@ public class VitessConnectorTest {
     }
 
     @Test
-    public void testTaskConfigsOffsetDoubleSubsetValidation() {
+    protected void testTaskConfigsOffsetDoubleSubsetValidation() {
         List<String> shards = Arrays.asList("s0", "s1");
         List<String> shardSubset = Arrays.asList("s0");
         List<String> gtidStrs = Arrays.asList("gtid0", "gtid1");
@@ -922,7 +922,7 @@ public class VitessConnectorTest {
     }
 
     @Test
-    public void testTaskConfigsOffsetDoubleSubsetEpochValidation() {
+    protected void testTaskConfigsOffsetDoubleSubsetEpochValidation() {
         List<String> shardSubset = Arrays.asList("s0");
         ShardEpochMap expectedEpochPerShard = new ShardEpochMap(Collect.hashMapOf("s0", 3L, "s1", 4L));
 
@@ -946,7 +946,7 @@ public class VitessConnectorTest {
     }
 
     @Test
-    public void testTaskConfigsOffsetRestartDouble() {
+    protected void testTaskConfigsOffsetRestartDouble() {
         List<String> shards = Arrays.asList("s0", "s1");
         // Note we are not able to fetch old0/old1 since prevGtids takes precedence over serverVgtid
         List<String> gtidStrs = Arrays.asList("old0", "old1");
@@ -982,7 +982,7 @@ public class VitessConnectorTest {
     }
 
     @Test
-    public void testTaskConfigsOffsetRestartDoubleOrderMetadata() {
+    protected void testTaskConfigsOffsetRestartDoubleOrderMetadata() {
         List<String> shards = Arrays.asList("s0", "s1");
         // Note we are not able to fetch old0/old1 since prevGtids takes precedence over serverVgtid
         List<String> gtidStrs = Arrays.asList("old0", "old1");
@@ -1035,7 +1035,7 @@ public class VitessConnectorTest {
     }
 
     @Test
-    public void testTaskConfigsOffsetRestartDoubleIncomplete() {
+    protected void testTaskConfigsOffsetRestartDoubleIncomplete() {
         List<String> shards = Arrays.asList("s0", "s1");
         List<String> gtidStrs = Arrays.asList("old0", "old1");
         Vgtid serverVgtid = VitessReplicationConnection.buildVgtid(TEST_UNSHARDED_KEYSPACE, shards, gtidStrs);
@@ -1069,7 +1069,7 @@ public class VitessConnectorTest {
     }
 
     @Test
-    public void testTaskConfigsOffsetRestartDoubleIncompleteOrderMetadata() {
+    protected void testTaskConfigsOffsetRestartDoubleIncompleteOrderMetadata() {
         List<String> shards = Arrays.asList("s0", "s1");
         List<String> gtidStrs = Arrays.asList("old0", "old1");
         Vgtid serverVgtid = VitessReplicationConnection.buildVgtid(TEST_UNSHARDED_KEYSPACE, shards, gtidStrs);
@@ -1124,7 +1124,7 @@ public class VitessConnectorTest {
     }
 
     @Test
-    public void testTaskConfigsOffsetMigrationQuad() {
+    protected void testTaskConfigsOffsetMigrationQuad() {
         List<String> shards = Arrays.asList("s0", "s1", "s2", "s3");
         Map<String, String> expectedGtidPerShard = Collect.hashMapOf("s0", "gtid0", "s1", "gtid1",
                 "s2", "gtid2", "s3", "gtid3");
@@ -1159,7 +1159,7 @@ public class VitessConnectorTest {
     }
 
     @Test
-    public void testTaskConfigsOffsetMigrationQuadOrderMetadata() {
+    protected void testTaskConfigsOffsetMigrationQuadOrderMetadata() {
         List<String> shards = Arrays.asList("s0", "s1", "s2", "s3");
         Map<String, String> expectedGtidPerShard = Collect.hashMapOf(
                 "s0", "gtid0", "s1", "gtid1", "s2", "gtid2", "s3", "gtid3");
@@ -1213,7 +1213,7 @@ public class VitessConnectorTest {
     }
 
     @Test
-    public void testEmptyOffsetStorage() {
+    protected void testEmptyOffsetStorage() {
         final int numTasks = 2;
         final int gen = 0;
         final List<String> shards = Arrays.asList("s0", "s1", "s2", "s3");
@@ -1232,7 +1232,7 @@ public class VitessConnectorTest {
     }
 
     @Test
-    public void testEmptyOffsetStorageOrderMetadata() {
+    protected void testEmptyOffsetStorageOrderMetadata() {
         final int numTasks = 2;
         final int gen = 0;
         final List<String> shards = Arrays.asList("s0", "s1", "s2", "s3");
@@ -1273,7 +1273,7 @@ public class VitessConnectorTest {
     }
 
     @Test
-    public void testPreviousOffsetStorage() {
+    protected void testPreviousOffsetStorage() {
         final int gen = 0;
         final int prevNumTasks = 1;
         Vgtid vgtid = VitessReplicationConnection.buildVgtid(TEST_UNSHARDED_KEYSPACE,
@@ -1298,7 +1298,7 @@ public class VitessConnectorTest {
     }
 
     @Test
-    public void testPreviousOffsetStorageOrderMetadata() {
+    protected void testPreviousOffsetStorageOrderMetadata() {
         final int gen = 0;
         final int prevNumTasks = 1;
 
@@ -1348,7 +1348,7 @@ public class VitessConnectorTest {
     }
 
     @Test
-    public void testExpandingShards() {
+    protected void testExpandingShards() {
         final int gen = 0;
         final int prevNumTasks = 1;
         Vgtid vgtid = VitessReplicationConnection.buildVgtid(TEST_UNSHARDED_KEYSPACE,
@@ -1374,7 +1374,7 @@ public class VitessConnectorTest {
     }
 
     @Test
-    public void testExpandingShardsOrderMetadata() {
+    protected void testExpandingShardsOrderMetadata() {
         final int gen = 0;
         final int prevNumTasks = 1;
 
@@ -1425,7 +1425,7 @@ public class VitessConnectorTest {
     }
 
     @Test
-    public void testContractingShards() {
+    protected void testContractingShards() {
         final int gen = 0;
         final int prevNumTasks = 1;
         Vgtid vgtid0 = VitessReplicationConnection.buildVgtid(TEST_UNSHARDED_KEYSPACE,
@@ -1449,7 +1449,7 @@ public class VitessConnectorTest {
     }
 
     @Test
-    public void testContractingShardsOrderMetadata() {
+    protected void testContractingShardsOrderMetadata() {
         final int gen = 0;
         final int prevNumTasks = 1;
 
@@ -1469,7 +1469,7 @@ public class VitessConnectorTest {
     }
 
     @Test
-    public void testCurrentOffsetStorageShardSplit() {
+    protected void testCurrentOffsetStorageShardSplit() {
         final int gen = 0;
         final int prevNumTasks = 1;
         Vgtid vgtid = VitessReplicationConnection.buildVgtid(TEST_UNSHARDED_KEYSPACE,
@@ -1499,7 +1499,7 @@ public class VitessConnectorTest {
     }
 
     @Test
-    public void testCurrentOffsetStorageShardSplitOrderMetadata() {
+    protected void testCurrentOffsetStorageShardSplitOrderMetadata() {
         final int gen = 0;
         final int prevNumTasks = 1;
 
@@ -1550,7 +1550,7 @@ public class VitessConnectorTest {
     }
 
     @Test
-    public void testCurrentOffsetStorageShardSplitIncomplete() {
+    protected void testCurrentOffsetStorageShardSplitIncomplete() {
         final int gen = 0;
         final int prevNumTasks = 1;
         Vgtid vgtid = VitessReplicationConnection.buildVgtid(TEST_UNSHARDED_KEYSPACE,
@@ -1582,7 +1582,7 @@ public class VitessConnectorTest {
     }
 
     @Test
-    public void testCurrentOffsetStorageShardSplitIncompleteOrderMetadata() {
+    protected void testCurrentOffsetStorageShardSplitIncompleteOrderMetadata() {
         final int gen = 0;
         final int prevNumTasks = 1;
         Vgtid vgtid = VitessReplicationConnection.buildVgtid(TEST_UNSHARDED_KEYSPACE,
@@ -1614,7 +1614,7 @@ public class VitessConnectorTest {
     }
 
     @Test
-    public void testCurrentOffsetStorageIncomplete() {
+    protected void testCurrentOffsetStorageIncomplete() {
         final int gen = 0;
         final int prevNumTasks = 1;
         Vgtid vgtid = VitessReplicationConnection.buildVgtid(TEST_UNSHARDED_KEYSPACE,
@@ -1642,7 +1642,7 @@ public class VitessConnectorTest {
     }
 
     @Test
-    public void testCurrentOffsetStorageIncompleteOrderMetadata() {
+    protected void testCurrentOffsetStorageIncompleteOrderMetadata() {
         final int gen = 0;
         final int prevNumTasks = 1;
         Vgtid vgtid = VitessReplicationConnection.buildVgtid(TEST_UNSHARDED_KEYSPACE,
@@ -1676,7 +1676,7 @@ public class VitessConnectorTest {
     }
 
     @Test
-    public void testHashSameShards() {
+    protected void testHashSameShards() {
         List<String> shardsOne = Arrays.asList("-c0", "c0+");
         List<String> shardsTwo = Arrays.asList("c0+", "-c0");
         assertTrue(VitessConnector.hasSameShards(shardsOne, shardsTwo));
@@ -1691,7 +1691,7 @@ public class VitessConnectorTest {
     }
 
     @Test
-    public void testTableIncludeList() {
+    protected void testTableIncludeList() {
         String keyspace = "ks";
         List<String> allTables = Arrays.asList("t1", "t22", "t3");
         String tableIncludeList = new String("ks.t1,ks.t2.*");
@@ -1705,7 +1705,7 @@ public class VitessConnectorTest {
     }
 
     @Test
-    public void testTableIncludeListShouldExcludeTablesWithSuffix() {
+    protected void testTableIncludeListShouldExcludeTablesWithSuffix() {
         String keyspace = "ks";
         List<String> allTables = Arrays.asList("t1", "t2", "t22", "t13");
         String tableIncludeList = new String("ks.t1,ks.t2");

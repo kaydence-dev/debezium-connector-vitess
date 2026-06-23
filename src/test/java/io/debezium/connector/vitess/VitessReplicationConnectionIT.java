@@ -8,7 +8,7 @@ package io.debezium.connector.vitess;
 import static io.debezium.connector.vitess.TestHelper.TEST_UNSHARDED_KEYSPACE;
 import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -25,8 +25,8 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
 
 import org.awaitility.Awaitility;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -36,7 +36,6 @@ import io.debezium.doc.FixFor;
 import io.debezium.heartbeat.Heartbeat;
 import io.debezium.jdbc.TemporalPrecisionMode;
 import io.debezium.junit.logging.LogInterceptor;
-import io.debezium.openlineage.DebeziumOpenLineageEmitter;
 import io.debezium.relational.CustomConverterRegistry;
 import io.debezium.relational.RelationalDatabaseConnectorConfig;
 import io.debezium.schema.DefaultTopicNamingStrategy;
@@ -46,22 +45,19 @@ import io.debezium.spi.topic.TopicNamingStrategy;
 import binlogdata.Binlogdata;
 import ch.qos.logback.classic.Level;
 
-public class VitessReplicationConnectionIT {
+class VitessReplicationConnectionIT {
     private static final Logger LOGGER = LoggerFactory.getLogger(VitessReplicationConnectionIT.class);
 
     protected long pollTimeoutInMs = SECONDS.toMillis(5);
 
-    @Before
-    public void beforeEach() {
-        DebeziumOpenLineageEmitter.init(TestHelper.defaultConfig(false, false, 1, -1, -1,
-                null, VitessConnectorConfig.SnapshotMode.NEVER, TestHelper.TEST_SHARD,
-                "1", "skip").build().asMap(), "vitess");
+    @BeforeEach
+    protected void beforeEach() {
         TestHelper.execute(TestHelper.SETUP_TABLES_STMT);
         TestHelper.execute(TestHelper.INSERT_STMT);
     }
 
     @Test
-    public void shouldErrorOutWhenSkipEnabled() throws Exception {
+    protected void shouldErrorOutWhenSkipEnabled() throws Exception {
         // setup fixture
         final LogInterceptor logInterceptor = new LogInterceptor(VitessReplicationConnection.class);
         logInterceptor.setLoggerLevel(VitessReplicationConnection.class, Level.DEBUG);
@@ -70,7 +66,8 @@ public class VitessReplicationConnectionIT {
                         null, VitessConnectorConfig.SnapshotMode.NEVER, TestHelper.TEST_SHARD,
                         "1", "skip").build());
         final VitessDatabaseSchema vitessDatabaseSchema = new VitessDatabaseSchema(
-                conf, SchemaNameAdjuster.create(), (TopicNamingStrategy) DefaultTopicNamingStrategy.create(conf), new CustomConverterRegistry(Collections.emptyList()));
+                conf, SchemaNameAdjuster.create(), (TopicNamingStrategy) DefaultTopicNamingStrategy.create(conf), new CustomConverterRegistry(Collections.emptyList()),
+                new VitessTaskContext(conf.getConfig(), conf));
 
         AtomicReference<Throwable> error = new AtomicReference<>();
         VitessReplicationConnection connection = new VitessReplicationConnection(conf, vitessDatabaseSchema);
@@ -112,7 +109,7 @@ public class VitessReplicationConnectionIT {
     }
 
     @Test
-    public void shouldErrorOutWhenWarnEnabled() throws Exception {
+    protected void shouldErrorOutWhenWarnEnabled() throws Exception {
         // setup fixture
         final LogInterceptor logInterceptor = new LogInterceptor(VitessReplicationConnection.class);
         final VitessConnectorConfig conf = new VitessConnectorConfig(
@@ -120,7 +117,8 @@ public class VitessReplicationConnectionIT {
                         null, VitessConnectorConfig.SnapshotMode.NEVER, TestHelper.TEST_SHARD,
                         "1", "warn").build());
         final VitessDatabaseSchema vitessDatabaseSchema = new VitessDatabaseSchema(
-                conf, SchemaNameAdjuster.create(), (TopicNamingStrategy) DefaultTopicNamingStrategy.create(conf), new CustomConverterRegistry(Collections.emptyList()));
+                conf, SchemaNameAdjuster.create(), (TopicNamingStrategy) DefaultTopicNamingStrategy.create(conf), new CustomConverterRegistry(Collections.emptyList()),
+                new VitessTaskContext(conf.getConfig(), conf));
 
         AtomicReference<Throwable> error = new AtomicReference<>();
         VitessReplicationConnection connection = new VitessReplicationConnection(conf, vitessDatabaseSchema);
@@ -156,14 +154,15 @@ public class VitessReplicationConnectionIT {
     }
 
     @Test
-    public void shouldFailWhenFailEnabled() throws Exception {
+    protected void shouldFailWhenFailEnabled() throws Exception {
         // setup fixture
         final VitessConnectorConfig conf = new VitessConnectorConfig(
                 TestHelper.defaultConfig(false, false, 1, -1, -1,
                         null, VitessConnectorConfig.SnapshotMode.NEVER, TestHelper.TEST_SHARD,
                         "1", "fail").build());
         final VitessDatabaseSchema vitessDatabaseSchema = new VitessDatabaseSchema(
-                conf, SchemaNameAdjuster.create(), (TopicNamingStrategy) DefaultTopicNamingStrategy.create(conf), new CustomConverterRegistry(Collections.emptyList()));
+                conf, SchemaNameAdjuster.create(), (TopicNamingStrategy) DefaultTopicNamingStrategy.create(conf), new CustomConverterRegistry(Collections.emptyList()),
+                new VitessTaskContext(conf.getConfig(), conf));
 
         AtomicReference<Throwable> error = new AtomicReference<>();
         VitessReplicationConnection connection = new VitessReplicationConnection(conf, vitessDatabaseSchema);
@@ -199,7 +198,7 @@ public class VitessReplicationConnectionIT {
     }
 
     @Test
-    public void shouldFailWhenErrorProcessingModeIsNotSet() throws Exception {
+    protected void shouldFailWhenErrorProcessingModeIsNotSet() throws Exception {
         // setup fixture
         final VitessConnectorConfig conf = new VitessConnectorConfig(
                 TestHelper.defaultConfig(false, false, 1, -1, -1,
@@ -207,7 +206,8 @@ public class VitessReplicationConnectionIT {
                         "1", null).build());
         conf.getEventProcessingFailureHandlingMode();
         final VitessDatabaseSchema vitessDatabaseSchema = new VitessDatabaseSchema(
-                conf, SchemaNameAdjuster.create(), (TopicNamingStrategy) DefaultTopicNamingStrategy.create(conf), new CustomConverterRegistry(Collections.emptyList()));
+                conf, SchemaNameAdjuster.create(), (TopicNamingStrategy) DefaultTopicNamingStrategy.create(conf), new CustomConverterRegistry(Collections.emptyList()),
+                new VitessTaskContext(conf.getConfig(), conf));
 
         AtomicReference<Throwable> error = new AtomicReference<>();
         VitessReplicationConnection connection = new VitessReplicationConnection(conf, vitessDatabaseSchema);
@@ -243,11 +243,12 @@ public class VitessReplicationConnectionIT {
     }
 
     @Test
-    public void shouldHaveVgtidInResponse() throws Exception {
+    protected void shouldHaveVgtidInResponse() throws Exception {
         // setup fixture
         final VitessConnectorConfig conf = new VitessConnectorConfig(TestHelper.defaultConfig().build());
         final VitessDatabaseSchema vitessDatabaseSchema = new VitessDatabaseSchema(
-                conf, SchemaNameAdjuster.create(), (TopicNamingStrategy) DefaultTopicNamingStrategy.create(conf), new CustomConverterRegistry(Collections.emptyList()));
+                conf, SchemaNameAdjuster.create(), (TopicNamingStrategy) DefaultTopicNamingStrategy.create(conf), new CustomConverterRegistry(Collections.emptyList()),
+                new VitessTaskContext(conf.getConfig(), conf));
 
         AtomicReference<Throwable> error = new AtomicReference<>();
         try (VitessReplicationConnection connection = new VitessReplicationConnection(conf, vitessDatabaseSchema)) {
@@ -309,13 +310,14 @@ public class VitessReplicationConnectionIT {
     }
 
     @Test
-    public void shouldHandleExcludeKeyspaceFromTableName() throws Exception {
+    protected void shouldHandleExcludeKeyspaceFromTableName() throws Exception {
         // setup fixture
         final VitessConnectorConfig conf = new VitessConnectorConfig(
                 TestHelper.defaultConfig().with(VitessConnectorConfig.EXCLUDE_KEYSPACE_FROM_TABLE_NAME, true)
                         .build());
         final VitessDatabaseSchema vitessDatabaseSchema = new VitessDatabaseSchema(
-                conf, SchemaNameAdjuster.create(), (TopicNamingStrategy) DefaultTopicNamingStrategy.create(conf), new CustomConverterRegistry(Collections.emptyList()));
+                conf, SchemaNameAdjuster.create(), (TopicNamingStrategy) DefaultTopicNamingStrategy.create(conf), new CustomConverterRegistry(Collections.emptyList()),
+                new VitessTaskContext(conf.getConfig(), conf));
 
         AtomicReference<Throwable> error = new AtomicReference<>();
         try (VitessReplicationConnection connection = new VitessReplicationConnection(conf, vitessDatabaseSchema)) {
@@ -383,12 +385,13 @@ public class VitessReplicationConnectionIT {
     }
 
     @Test
-    public void shouldSendHeartbeatMessage() throws Exception {
+    protected void shouldSendHeartbeatMessage() throws Exception {
         // setup fixture
         final VitessConnectorConfig conf = new VitessConnectorConfig(TestHelper.defaultConfig().with(
                 Heartbeat.HEARTBEAT_INTERVAL, 1000).build());
         final VitessDatabaseSchema vitessDatabaseSchema = new VitessDatabaseSchema(
-                conf, SchemaNameAdjuster.create(), (TopicNamingStrategy) DefaultTopicNamingStrategy.create(conf), new CustomConverterRegistry(Collections.emptyList()));
+                conf, SchemaNameAdjuster.create(), (TopicNamingStrategy) DefaultTopicNamingStrategy.create(conf), new CustomConverterRegistry(Collections.emptyList()),
+                new VitessTaskContext(conf.getConfig(), conf));
 
         AtomicReference<Throwable> error = new AtomicReference<>();
         try (VitessReplicationConnection connection = new VitessReplicationConnection(conf, vitessDatabaseSchema)) {
@@ -446,11 +449,12 @@ public class VitessReplicationConnectionIT {
     }
 
     @Test
-    public void shouldSendCommitTimestamp() throws Exception {
+    protected void shouldSendCommitTimestamp() throws Exception {
         // setup fixture
         final VitessConnectorConfig conf = new VitessConnectorConfig(TestHelper.defaultConfig().build());
         final VitessDatabaseSchema vitessDatabaseSchema = new VitessDatabaseSchema(
-                conf, SchemaNameAdjuster.create(), (TopicNamingStrategy) DefaultTopicNamingStrategy.create(conf), new CustomConverterRegistry(Collections.emptyList()));
+                conf, SchemaNameAdjuster.create(), (TopicNamingStrategy) DefaultTopicNamingStrategy.create(conf), new CustomConverterRegistry(Collections.emptyList()),
+                new VitessTaskContext(conf.getConfig(), conf));
 
         AtomicReference<Throwable> error = new AtomicReference<>();
         try (VitessReplicationConnection connection = new VitessReplicationConnection(conf, vitessDatabaseSchema)) {
@@ -553,14 +557,15 @@ public class VitessReplicationConnectionIT {
     }
 
     @Test
-    public void shouldCopyAndReplicate() throws Exception {
+    protected void shouldCopyAndReplicate() throws Exception {
         // setup fixture
         String tableInclude = TEST_UNSHARDED_KEYSPACE + "." + "t1";
 
         final VitessConnectorConfig conf = new VitessConnectorConfig(TestHelper.defaultConfig()
                 .with(RelationalDatabaseConnectorConfig.TABLE_INCLUDE_LIST, tableInclude).build());
         final VitessDatabaseSchema vitessDatabaseSchema = new VitessDatabaseSchema(
-                conf, SchemaNameAdjuster.create(), (TopicNamingStrategy) DefaultTopicNamingStrategy.create(conf), new CustomConverterRegistry(Collections.emptyList()));
+                conf, SchemaNameAdjuster.create(), (TopicNamingStrategy) DefaultTopicNamingStrategy.create(conf), new CustomConverterRegistry(Collections.emptyList()),
+                new VitessTaskContext(conf.getConfig(), conf));
 
         AtomicReference<Throwable> error = new AtomicReference<>();
         try (VitessReplicationConnection connection = new VitessReplicationConnection(conf, vitessDatabaseSchema)) {
@@ -633,10 +638,11 @@ public class VitessReplicationConnectionIT {
 
     @Test
     @FixFor("DBZ-4353")
-    public void shouldReturnUpdatedSchemaWithOnlineDdl() throws Exception {
+    protected void shouldReturnUpdatedSchemaWithOnlineDdl() throws Exception {
         final VitessConnectorConfig conf = new VitessConnectorConfig(TestHelper.defaultConfig().build());
         final VitessDatabaseSchema vitessDatabaseSchema = new VitessDatabaseSchema(
-                conf, SchemaNameAdjuster.create(), (TopicNamingStrategy) DefaultTopicNamingStrategy.create(conf), new CustomConverterRegistry(Collections.emptyList()));
+                conf, SchemaNameAdjuster.create(), (TopicNamingStrategy) DefaultTopicNamingStrategy.create(conf), new CustomConverterRegistry(Collections.emptyList()),
+                new VitessTaskContext(conf.getConfig(), conf));
         AtomicReference<Throwable> error = new AtomicReference<>();
         try (VitessReplicationConnection connection = new VitessReplicationConnection(conf, vitessDatabaseSchema)) {
             Vgtid startingVgtid = Vgtid.of(
@@ -706,7 +712,7 @@ public class VitessReplicationConnectionIT {
     }
 
     @Test
-    public void shouldNotFailWhenTableNameIsReservedKeyword() throws Exception {
+    protected void shouldNotFailWhenTableNameIsReservedKeyword() throws Exception {
 
         // setup fixture
         TestHelper.execute(Arrays.asList(
@@ -719,7 +725,8 @@ public class VitessReplicationConnectionIT {
         final VitessConnectorConfig conf = new VitessConnectorConfig(TestHelper.defaultConfig()
                 .with(RelationalDatabaseConnectorConfig.TABLE_INCLUDE_LIST, tableInclude).build());
         final VitessDatabaseSchema vitessDatabaseSchema = new VitessDatabaseSchema(
-                conf, SchemaNameAdjuster.create(), (TopicNamingStrategy) DefaultTopicNamingStrategy.create(conf), new CustomConverterRegistry(Collections.emptyList()));
+                conf, SchemaNameAdjuster.create(), (TopicNamingStrategy) DefaultTopicNamingStrategy.create(conf), new CustomConverterRegistry(Collections.emptyList()),
+                new VitessTaskContext(conf.getConfig(), conf));
 
         AtomicReference<Throwable> error = new AtomicReference<>();
         try (VitessReplicationConnection connection = new VitessReplicationConnection(conf, vitessDatabaseSchema)) {

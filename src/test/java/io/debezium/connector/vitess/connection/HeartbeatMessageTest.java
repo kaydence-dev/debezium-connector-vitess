@@ -11,59 +11,59 @@ import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
 
 import java.time.Instant;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-public class HeartbeatMessageTest {
+class HeartbeatMessageTest {
 
     @Test
-    public void getOperation() {
+    protected void getOperation() {
         ReplicationMessage message = new HeartbeatMessage(Instant.EPOCH);
         assertThat(message.getOperation()).isEqualTo(ReplicationMessage.Operation.HEARTBEAT);
     }
 
     @Test
-    public void getCommitTime() {
+    protected void getCommitTime() {
         ReplicationMessage message = new HeartbeatMessage(Instant.EPOCH);
         assertThat(message.getCommitTime()).isEqualTo(Instant.EPOCH);
     }
 
     @Test
-    public void getTransactionId() {
+    protected void getTransactionId() {
         ReplicationMessage message = new HeartbeatMessage(Instant.EPOCH);
         assertThatThrownBy(() -> message.getTransactionId())
                 .isInstanceOf(UnsupportedOperationException.class);
     }
 
     @Test
-    public void getTable() {
+    protected void getTable() {
         ReplicationMessage message = new HeartbeatMessage(Instant.EPOCH);
         assertThatThrownBy(() -> message.getTable())
                 .isInstanceOf(UnsupportedOperationException.class);
     }
 
     @Test
-    public void getShard() {
+    protected void getShard() {
         ReplicationMessage message = new HeartbeatMessage(Instant.EPOCH);
         assertThatThrownBy(() -> message.getShard())
                 .isInstanceOf(UnsupportedOperationException.class);
     }
 
     @Test
-    public void getOldTupleList() {
+    protected void getOldTupleList() {
         ReplicationMessage message = new HeartbeatMessage(Instant.EPOCH);
         assertThatThrownBy(() -> message.getOldTupleList())
                 .isInstanceOf(UnsupportedOperationException.class);
     }
 
     @Test
-    public void getNewTupleList() {
+    protected void getNewTupleList() {
         ReplicationMessage message = new HeartbeatMessage(Instant.EPOCH);
         assertThatThrownBy(() -> message.getNewTupleList())
                 .isInstanceOf(UnsupportedOperationException.class);
     }
 
     @Test
-    public void testToString() {
+    protected void testToString() {
         ReplicationMessage message = new HeartbeatMessage(Instant.EPOCH);
         assertThat(message.toString()).isEqualTo("HeartbeatMessage{commitTime=1970-01-01T00:00:00Z, operation=HEARTBEAT}");
     }

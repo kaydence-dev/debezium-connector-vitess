@@ -8,14 +8,14 @@ package io.debezium.connector.vitess.pipeline.txmetadata;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.debezium.connector.vitess.TestHelper;
 
-public class ShardEpochMapTest {
+class ShardEpochMapTest {
 
     @Test
-    public void of() {
+    protected void of() {
         ShardEpochMap epoch = ShardEpochMap.of(TestHelper.TEST_SHARD_TO_EPOCH.toString());
         assertThat(epoch.get(TestHelper.TEST_SHARD1)).isEqualTo(TestHelper.TEST_SHARD1_EPOCH);
     }

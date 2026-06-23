@@ -12,22 +12,22 @@ import java.util.List;
 import org.apache.kafka.connect.data.Decimal;
 import org.apache.kafka.connect.data.Field;
 import org.apache.kafka.connect.data.Schema;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.debezium.connector.AbstractSourceInfo;
 import io.debezium.connector.vitess.pipeline.txmetadata.VitessOrderedTransactionContext;
 import io.debezium.pipeline.txmetadata.TransactionStructMaker;
 import io.debezium.schema.SchemaNameAdjuster;
 
-public class VitessSchemaFactoryTest {
+class VitessSchemaFactoryTest {
 
     @Test
-    public void get() {
+    protected void get() {
         assertThat(VitessSchemaFactory.get()).isNotNull();
     }
 
     @Test
-    public void getOrderedTransactionBlockSchema() {
+    protected void getOrderedTransactionBlockSchema() {
         Schema orderedTransactionBlockSchema = VitessSchemaFactory.get().getOrderedTransactionBlockSchema();
         List<Field> fields = orderedTransactionBlockSchema.fields();
         assertThat(fields).contains(new Field(TransactionStructMaker.DEBEZIUM_TRANSACTION_ID_KEY, 0, Schema.STRING_SCHEMA));
@@ -38,7 +38,7 @@ public class VitessSchemaFactoryTest {
     }
 
     @Test
-    public void getHeartbeatValueSchema() {
+    protected void getHeartbeatValueSchema() {
         Schema heartbeatValueSchema = VitessSchemaFactory.get().heartbeatValueSchema(SchemaNameAdjuster.NO_OP);
         List<Field> fields = heartbeatValueSchema.fields();
         assertThat(fields).contains(new Field(SourceInfo.VGTID_KEY, 0, Schema.STRING_SCHEMA));
@@ -46,6 +46,6 @@ public class VitessSchemaFactoryTest {
     }
 
     @Test
-    public void datatypeEnvelopeSchema() {
+    protected void datatypeEnvelopeSchema() {
     }
 }

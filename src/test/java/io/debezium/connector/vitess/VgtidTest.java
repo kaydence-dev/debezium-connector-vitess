@@ -17,7 +17,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.List;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.skyscreamer.jsonassert.JSONAssert;
 
 import io.debezium.util.Collect;
@@ -112,63 +112,63 @@ public class VgtidTest {
             Vgtid.CURRENT_GTID);
 
     @Test
-    public void isInCopyPhaseEmptyAndGtid() {
+    protected void isInCopyPhaseEmptyAndGtid() {
         Vgtid vgtid = Vgtid.of(VGTID_EMPTY_AND_GTID);
         boolean isInCopyPhase = vgtid.willTriggerVStreamCopy();
         assertThat(isInCopyPhase).isTrue();
     }
 
     @Test
-    public void isInCopyPhaseBothEmpty() {
+    protected void isInCopyPhaseBothEmpty() {
         Vgtid vgtid = Vgtid.of(VGTID_BOTH_EMPTY);
         boolean isInCopyPhase = vgtid.willTriggerVStreamCopy();
         assertThat(isInCopyPhase).isTrue();
     }
 
     @Test
-    public void isInCopyPhaseEmptyAndCurrent() {
+    protected void isInCopyPhaseEmptyAndCurrent() {
         Vgtid vgtid = Vgtid.of(VGTID_EMPTY_AND_CURRENT);
         boolean isInCopyPhase = vgtid.willTriggerVStreamCopy();
         assertThat(isInCopyPhase).isTrue();
     }
 
     @Test
-    public void isInCopyPhaseBothCurrent() {
+    protected void isInCopyPhaseBothCurrent() {
         Vgtid vgtid = Vgtid.of(VGTID_BOTH_CURRENT);
         boolean isInCopyPhase = vgtid.willTriggerVStreamCopy();
         assertThat(isInCopyPhase).isFalse();
     }
 
     @Test
-    public void isInCopyPhaseGtidWithPks() {
+    protected void isInCopyPhaseGtidWithPks() {
         Vgtid vgtid = Vgtid.of(VGTID_JSON_WITH_LAST_PK);
         boolean isInCopyPhase = vgtid.willTriggerVStreamCopy();
         assertThat(isInCopyPhase).isTrue();
     }
 
     @Test
-    public void isInCopyPhaseGtidWithMultiTablePks() {
+    protected void isInCopyPhaseGtidWithMultiTablePks() {
         Vgtid vgtid = Vgtid.of(VGTID_JSON_WITH_MULTIPLE_TABLE_LAST_PK);
         boolean isInCopyPhase = vgtid.willTriggerVStreamCopy();
         assertThat(isInCopyPhase).isTrue();
     }
 
     @Test
-    public void isInCopyPhaseGtidWithBothGtid() {
+    protected void isInCopyPhaseGtidWithBothGtid() {
         Vgtid vgtid = Vgtid.of(VGTID_JSON);
         boolean isInCopyPhase = vgtid.willTriggerVStreamCopy();
         assertThat(isInCopyPhase).isFalse();
     }
 
     @Test
-    public void isInCopyPhaseGtidWithBothGtidNoPks() {
+    protected void isInCopyPhaseGtidWithBothGtidNoPks() {
         Vgtid vgtid = Vgtid.of(VGTID_JSON_NO_PKS);
         boolean isInCopyPhase = vgtid.willTriggerVStreamCopy();
         assertThat(isInCopyPhase).isFalse();
     }
 
     @Test
-    public void shouldCreateFromRawVgtid() {
+    protected void shouldCreateFromRawVgtid() {
         // setup fixture
         Binlogdata.VGtid rawVgtid = Binlogdata.VGtid.newBuilder()
                 .addShardGtids(Binlogdata.ShardGtid.newBuilder()
@@ -195,7 +195,7 @@ public class VgtidTest {
     }
 
     @Test
-    public void shouldCreateFromRawVgtidWithLastPk() {
+    protected void shouldCreateFromRawVgtidWithLastPk() {
         Binlogdata.VGtid rawVgtid = Binlogdata.VGtid.newBuilder()
                 .addShardGtids(Binlogdata.ShardGtid.newBuilder()
                         .setKeyspace(TEST_KEYSPACE)
@@ -221,7 +221,7 @@ public class VgtidTest {
     }
 
     @Test
-    public void shouldCreateFromRawVgtidWithMultipleLastPk() {
+    protected void shouldCreateFromRawVgtidWithMultipleLastPk() {
         List<Binlogdata.TableLastPK> multipleTablePKs = List.of(getCompPKRawTableLastPK(), getNumericRawTableLastPK());
         Binlogdata.VGtid rawVgtid = Binlogdata.VGtid.newBuilder()
                 .addShardGtids(Binlogdata.ShardGtid.newBuilder()
@@ -248,7 +248,7 @@ public class VgtidTest {
     }
 
     @Test
-    public void shouldCreateFromShardGtidsWithLastPk() {
+    protected void shouldCreateFromShardGtidsWithLastPk() {
         List<Vgtid.ShardGtid> shardGtids = Collect.arrayListOf(
                 new Vgtid.ShardGtid(TEST_KEYSPACE, TEST_SHARD, TEST_GTID, getTestTablePKs()),
                 new Vgtid.ShardGtid(TEST_KEYSPACE, TEST_SHARD2, TEST_GTID2, getTestTablePKs()));
@@ -279,7 +279,7 @@ public class VgtidTest {
     }
 
     @Test
-    public void shouldCreateFromShardGtidsWithLastPkInJson() {
+    protected void shouldCreateFromShardGtidsWithLastPkInJson() {
         // exercise SUT
         Vgtid vgtid = Vgtid.of(VGTID_JSON_WITH_LAST_PK);
 
@@ -308,7 +308,7 @@ public class VgtidTest {
     }
 
     @Test
-    public void shouldCreateFromShardGtids() {
+    protected void shouldCreateFromShardGtids() {
         // setup fixture
         List<Vgtid.ShardGtid> shardGtids = Collect.arrayListOf(
                 new Vgtid.ShardGtid(TEST_KEYSPACE, TEST_SHARD, TEST_GTID),
@@ -340,7 +340,7 @@ public class VgtidTest {
     }
 
     @Test
-    public void shouldCreateFromShardGtidsInJson() {
+    protected void shouldCreateFromShardGtidsInJson() {
         // exercise SUT
         Vgtid vgtid = Vgtid.of(VGTID_JSON);
 
@@ -367,7 +367,7 @@ public class VgtidTest {
     }
 
     @Test
-    public void shouldEqualsIfEqualityHolds() {
+    protected void shouldEqualsIfEqualityHolds() {
         // setup fixture
         Vgtid vgtid1 = Vgtid.of(VGTID_JSON);
         Vgtid vgtid2 = Vgtid.of(VGTID_JSON);
@@ -397,21 +397,21 @@ public class VgtidTest {
     }
 
     @Test
-    public void shouldGetShardGtid() {
+    protected void shouldGetShardGtid() {
         Vgtid vgtid1 = Vgtid.of(VGTID_JSON);
         Vgtid.ShardGtid shardGtid = vgtid1.getShardGtid(TEST_SHARD);
         assertThat(shardGtid).isEqualTo(new Vgtid.ShardGtid(TEST_KEYSPACE, TEST_SHARD, TEST_GTID));
     }
 
     @Test
-    public void shouldGetLocalVgtid() {
+    protected void shouldGetLocalVgtid() {
         Vgtid vgtid = Vgtid.of(VGTID_JSON);
         Vgtid shardGtid = vgtid.getLocalVgtid(TEST_SHARD);
         assertThat(shardGtid).isEqualTo(Vgtid.of(List.of(new Vgtid.ShardGtid(TEST_KEYSPACE, TEST_SHARD, TEST_GTID))));
     }
 
     @Test
-    public void shouldGetMissingShardGtidThrowsDebeziumException() {
+    protected void shouldGetMissingShardGtidThrowsDebeziumException() {
         Vgtid vgtid1 = Vgtid.of(VGTID_JSON);
         assertThat(vgtid1.getShardGtid("missing_shard")).isNull();
     }

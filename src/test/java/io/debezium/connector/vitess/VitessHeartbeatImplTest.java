@@ -14,7 +14,7 @@ import java.util.Map;
 
 import org.apache.kafka.connect.data.Schema;
 import org.apache.kafka.connect.data.Struct;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.debezium.connector.SnapshotRecord;
 import io.debezium.connector.base.ChangeEventQueue;
@@ -27,7 +27,7 @@ import io.debezium.schema.SchemaNameAdjuster;
 import io.debezium.spi.schema.DataCollectionId;
 import io.debezium.util.LoggingContext;
 
-public class VitessHeartbeatImplTest {
+class VitessHeartbeatImplTest {
 
     private final ChangeEventQueue<DataChangeEvent> eventQueue = new ChangeEventQueue.Builder<DataChangeEvent>()
             .maxBatchSize(10)
@@ -40,21 +40,21 @@ public class VitessHeartbeatImplTest {
     private final VitessHeartbeatImpl underTest = new VitessHeartbeatImpl(Duration.ofMillis(1), "topicName", "key", SchemaNameAdjuster.NO_OP, eventQueue);
 
     @Test
-    public void shouldNotSendRecordIfNoOffset() throws InterruptedException {
+    protected void shouldNotSendRecordIfNoOffset() throws InterruptedException {
         underTest.emit(null, null);
 
         assertThat(eventQueue.poll()).isEmpty();
     }
 
     @Test
-    public void shouldSendRecordIfOffsetPresent() throws InterruptedException {
+    protected void shouldSendRecordIfOffsetPresent() throws InterruptedException {
         underTest.emit(null, createOffsetContext(Map.of("foo", "bar")));
 
         assertThat(eventQueue.poll()).isNotEmpty();
     }
 
     @Test
-    public void shouldSendRecordWithVgtid() throws InterruptedException {
+    protected void shouldSendRecordWithVgtid() throws InterruptedException {
         ChangeEventQueue<DataChangeEvent> eventQueue = new ChangeEventQueue.Builder<DataChangeEvent>()
                 .maxBatchSize(10)
                 .maxQueueSize(20)

@@ -11,6 +11,8 @@ import org.apache.kafka.connect.data.Schema;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import io.debezium.config.CommonConnectorConfig;
+import io.debezium.connector.common.CdcSourceTaskContext;
 import io.debezium.relational.CustomConverterRegistry;
 import io.debezium.relational.RelationalDatabaseSchema;
 import io.debezium.relational.Table;
@@ -32,7 +34,8 @@ public class VitessDatabaseSchema extends RelationalDatabaseSchema {
     public VitessDatabaseSchema(
                                 VitessConnectorConfig config,
                                 SchemaNameAdjuster schemaNameAdjuster,
-                                TopicNamingStrategy<TableId> topicNamingStrategy, CustomConverterRegistry customConverterRegistry) {
+                                TopicNamingStrategy<TableId> topicNamingStrategy, CustomConverterRegistry customConverterRegistry,
+                                CdcSourceTaskContext<? extends CommonConnectorConfig> taskContext) {
         super(
                 config,
                 topicNamingStrategy,
@@ -54,7 +57,8 @@ public class VitessDatabaseSchema extends RelationalDatabaseSchema {
                         config.getFieldNamer(),
                         false),
                 false,
-                config.getKeyMapper());
+                config.getKeyMapper(),
+                taskContext);
         this.keyspace = config.getKeyspace();
         this.excludeKeyspaceFromTableName = config.getExcludeKeyspaceFromTableName();
     }

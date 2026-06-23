@@ -19,7 +19,7 @@ import static org.assertj.core.api.Java6Assertions.assertThatThrownBy;
 import java.util.List;
 import java.util.Map;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.debezium.DebeziumException;
 import io.debezium.config.Configuration;
@@ -29,7 +29,7 @@ import io.debezium.connector.vitess.Vgtid;
 import io.debezium.connector.vitess.VgtidTest;
 import io.debezium.connector.vitess.VitessConnectorConfig;
 
-public class VitessEpochProviderTest {
+class VitessEpochProviderTest {
 
     private String prefix = "MySQL56/";
     private String host1Tx1 = "027c67a2-c0b0-11ec-8a34-0ed0087913a5:1-11418261";
@@ -56,13 +56,13 @@ public class VitessEpochProviderTest {
             Vgtid.CURRENT_GTID);
 
     @Test
-    public void testGetEpochSameHostSet() {
+    protected void testGetEpochSameHostSet() {
         Long epoch = VitessEpochProvider.getEpochForGtid(0L, previousTxId, txId);
         assertThat(epoch).isEqualTo(0);
     }
 
     @Test
-    public void testLoadsEpochFromOffsets() {
+    protected void testLoadsEpochFromOffsets() {
         VitessEpochProvider provider = new VitessEpochProvider(ShardEpochMap.init(shards), false);
         VitessConnectorConfig config = new VitessConnectorConfig(Configuration.empty());
         provider.load(Map.of(VitessOrderedTransactionContext.OFFSET_TRANSACTION_EPOCH, TEST_SHARD_TO_EPOCH.toString()), config);
@@ -71,7 +71,7 @@ public class VitessEpochProviderTest {
     }
 
     @Test
-    public void testInitializeConfigEpochWithOffsetStorage() {
+    protected void testInitializeConfigEpochWithOffsetStorage() {
         Configuration config = Configuration.create()
                 .with(VitessConnectorConfig.VITESS_TASK_SHARD_EPOCH_MAP_CONFIG, TestHelper.TEST_SHARD_TO_EPOCH.toString())
                 .with(VitessConnectorConfig.OFFSET_STORAGE_PER_TASK, "true")
@@ -83,7 +83,7 @@ public class VitessEpochProviderTest {
     }
 
     @Test
-    public void testInitializeConfigEpochWithShardList() {
+    protected void testInitializeConfigEpochWithShardList() {
         Configuration config = Configuration.create()
                 .with(VitessConnectorConfig.SHARD, TestHelper.TEST_SHARD1)
                 .build();
@@ -93,7 +93,7 @@ public class VitessEpochProviderTest {
     }
 
     @Test
-    public void testInitializeConfigEpochWithInheritEpoch() {
+    protected void testInitializeConfigEpochWithInheritEpoch() {
         Configuration config = Configuration.create()
                 .with(VitessConnectorConfig.SHARD, TestHelper.TEST_SHARD1)
                 .with(VitessConnectorConfig.INHERIT_EPOCH, true)
@@ -104,7 +104,7 @@ public class VitessEpochProviderTest {
     }
 
     @Test
-    public void snapshotIncrementsEpoch() {
+    protected void snapshotIncrementsEpoch() {
         VitessEpochProvider provider = new VitessEpochProvider(ShardEpochMap.init(shards), false);
         String vgtidJsonEmpty = String.format(
                 VGTID_JSON_TEMPLATE,
@@ -121,7 +121,7 @@ public class VitessEpochProviderTest {
     }
 
     @Test
-    public void fastForwardVgtidIncrementsEpoch() {
+    protected void fastForwardVgtidIncrementsEpoch() {
         VitessEpochProvider provider = new VitessEpochProvider(ShardEpochMap.init(shards), false);
         String vgtidJsonCurrent = String.format(
                 VGTID_JSON_TEMPLATE,
@@ -136,7 +136,7 @@ public class VitessEpochProviderTest {
     }
 
     @Test
-    public void currentVgtidIncrementsEpochForAllShards() {
+    protected void currentVgtidIncrementsEpochForAllShards() {
         VitessEpochProvider provider = new VitessEpochProvider(ShardEpochMap.init(shards), false);
         Long epochShard1 = provider.getEpoch(VgtidTest.TEST_SHARD, vgtidJsonCurrent, VGTID_JSON);
         assertThat(provider.getShardEpochMap()).isEqualTo(new ShardEpochMap(Map.of(VgtidTest.TEST_SHARD, 1L, VgtidTest.TEST_SHARD2, 1L)));
@@ -147,7 +147,7 @@ public class VitessEpochProviderTest {
     }
 
     @Test
-    public void splitShard() {
+    protected void splitShard() {
         VitessEpochProvider provider = new VitessEpochProvider();
         String singleShardVgtidTemplate = "[" +
                 "{\"keyspace\":\"%s\",\"shard\":\"%s\",\"gtid\":\"%s\",\"table_p_ks\":%s}" +
@@ -173,7 +173,7 @@ public class VitessEpochProviderTest {
     }
 
     @Test
-    public void splitShardInheritsEpoch() {
+    protected void splitShardInheritsEpoch() {
         VitessEpochProvider provider = new VitessEpochProvider(new ShardEpochMap(Map.of("0", 0L)), true);
         String vgtidSingleCurrent = String.format(
                 VGTID_SINGLE_SHARD_JSON_TEMPLATE,
@@ -200,7 +200,7 @@ public class VitessEpochProviderTest {
     }
 
     @Test
-    public void nullPreviousVgtidWithStoredEpochShouldThrowException() {
+    protected void nullPreviousVgtidWithStoredEpochShouldThrowException() {
         VitessEpochProvider provider = new VitessEpochProvider(ShardEpochMap.init(shards), false);
         int expectedEpoch = 1;
         String shardToEpoch = String.format("{\"%s\": %d}", TEST_SHARD1, expectedEpoch);
@@ -212,7 +212,7 @@ public class VitessEpochProviderTest {
     }
 
     @Test
-    public void missingEpochWithPreviousVgtidShouldThrowException() {
+    protected void missingEpochWithPreviousVgtidShouldThrowException() {
         VitessEpochProvider provider = new VitessEpochProvider();
         int expectedEpoch = 1;
         String shardToEpoch = String.format("{\"%s\": %d}", TEST_SHARD1, expectedEpoch);
@@ -224,7 +224,7 @@ public class VitessEpochProviderTest {
     }
 
     @Test
-    public void testGtidPartialCurrent() {
+    protected void testGtidPartialCurrent() {
         VitessEpochProvider provider = new VitessEpochProvider();
         VitessConnectorConfig config = new VitessConnectorConfig(Configuration.empty());
         provider.load(Map.of(VitessOrderedTransactionContext.OFFSET_TRANSACTION_EPOCH,
@@ -276,7 +276,7 @@ public class VitessEpochProviderTest {
     }
 
     @Test
-    public void matchingGtidReturnsInitialEpoch() {
+    protected void matchingGtidReturnsInitialEpoch() {
         VitessEpochProvider provider = new VitessEpochProvider(ShardEpochMap.init(shards), false);
         int expectedEpoch = 0;
         Long epoch = provider.getEpoch(VgtidTest.TEST_SHARD, VGTID_JSON, VGTID_JSON);
@@ -284,7 +284,7 @@ public class VitessEpochProviderTest {
     }
 
     @Test
-    public void testInvalidCurrentGtid() {
+    protected void testInvalidCurrentGtid() {
         Long expectedEpoch = 0L;
         VitessEpochProvider provider = new VitessEpochProvider(ShardEpochMap.init(shards), false);
         Long epoch = provider.getEpoch("-80", VGTID_JSON, VGTID_JSON);
@@ -303,7 +303,7 @@ public class VitessEpochProviderTest {
     }
 
     @Test
-    public void testInvalidEmptyGtid() {
+    protected void testInvalidEmptyGtid() {
         Long expectedEpoch = 0L;
         VitessEpochProvider provider = new VitessEpochProvider(ShardEpochMap.init(shards), false);
         Long epoch = provider.getEpoch("-80", VGTID_JSON, VGTID_JSON);
@@ -322,26 +322,26 @@ public class VitessEpochProviderTest {
     }
 
     @Test
-    public void testGetEpochShrunkHostSet() {
+    protected void testGetEpochShrunkHostSet() {
         Long epoch = VitessEpochProvider.getEpochForGtid(0L, previousTxId, txIdShrunk);
         assertThat(epoch).isEqualTo(1);
     }
 
     @Test
-    public void testGetEpochExpandHostSet() {
+    protected void testGetEpochExpandHostSet() {
         Long epoch = VitessEpochProvider.getEpochForGtid(0L, previousTxId, txId);
         assertThat(epoch).isEqualTo(0);
     }
 
     @Test
-    public void testGetEpochDisjointIncrementsEpoch() {
+    protected void testGetEpochDisjointIncrementsEpoch() {
         long previousEpoch = 0L;
         long epoch = VitessEpochProvider.getEpochForGtid(0L, previousTxId, "foo:1-2,bar:2-4");
         assertThat(epoch).isEqualTo(previousEpoch + 1);
     }
 
     @Test
-    public void testVersionUpgradeDoesNotAffectEpoch() {
+    protected void testVersionUpgradeDoesNotAffectEpoch() {
         Long epoch = VitessEpochProvider.getEpochForGtid(0L, txIdVersion5, txIdVersion8);
         assertThat(epoch).isEqualTo(0L);
     }

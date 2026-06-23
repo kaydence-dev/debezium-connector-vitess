@@ -11,17 +11,17 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.time.Instant;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.debezium.connector.vitess.TestHelper;
 
 /**
  * @author Thomas Thornton
  */
-public class TransactionalMessageTest {
+class TransactionalMessageTest {
 
     @Test
-    public void shouldInstantiateBeginMessage() {
+    protected void shouldInstantiateBeginMessage() {
         ReplicationMessage message = new TransactionalMessage(
                 ReplicationMessage.Operation.BEGIN, "tx_id", Instant.now(), TestHelper.TEST_UNSHARDED_KEYSPACE, TestHelper.TEST_SHARD);
         assertThat(message.isTransactionalMessage()).isTrue();
@@ -29,7 +29,7 @@ public class TransactionalMessageTest {
     }
 
     @Test
-    public void shouldInstantiateCommitMessage() {
+    protected void shouldInstantiateCommitMessage() {
         ReplicationMessage message = new TransactionalMessage(
                 ReplicationMessage.Operation.COMMIT, "tx_id", Instant.now(), TestHelper.TEST_UNSHARDED_KEYSPACE, TestHelper.TEST_SHARD);
         assertThat(message.isTransactionalMessage()).isTrue();
@@ -37,7 +37,7 @@ public class TransactionalMessageTest {
     }
 
     @Test
-    public void shouldThrowExceptionForNonTransactionalOperation() {
+    protected void shouldThrowExceptionForNonTransactionalOperation() {
         assertThatThrownBy(() -> {
             new TransactionalMessage(
                     ReplicationMessage.Operation.INSERT, "tx_id", Instant.now(), TestHelper.TEST_UNSHARDED_KEYSPACE, TestHelper.TEST_SHARD);

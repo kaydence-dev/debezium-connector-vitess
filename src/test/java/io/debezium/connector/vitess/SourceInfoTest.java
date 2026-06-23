@@ -12,8 +12,8 @@ import java.time.Instant;
 
 import org.apache.kafka.connect.data.Schema;
 import org.apache.kafka.connect.data.SchemaBuilder;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import io.debezium.config.CommonConnectorConfig;
 import io.debezium.config.Configuration;
@@ -22,7 +22,7 @@ import io.debezium.relational.TableId;
 import io.debezium.schema.SchemaFactory;
 import io.debezium.util.Collect;
 
-public class SourceInfoTest {
+class SourceInfoTest {
     private static final String TEST_KEYSPACE = "test_keyspace";
     private static final String TEST_SHARD = "-80";
     private static final String TEST_GTID = "MySQL56/a790d864-9ba1-11ea-99f6-0242ac11000a:1-1513";
@@ -39,8 +39,8 @@ public class SourceInfoTest {
 
     private SourceInfo source;
 
-    @Before
-    public void beforeEach() {
+    @BeforeEach
+    protected void beforeEach() {
         final VitessConnectorConfig connectorConfig = new VitessConnectorConfig(
                 Configuration.create()
                         .with(CommonConnectorConfig.TOPIC_PREFIX, "server_foo")
@@ -62,60 +62,60 @@ public class SourceInfoTest {
     }
 
     @Test
-    public void versionIsPresent() {
+    protected void versionIsPresent() {
         assertThat(source.struct().getString(SourceInfo.DEBEZIUM_VERSION_KEY))
                 .isEqualTo(Module.version());
     }
 
     @Test
-    public void connectorIsPresent() {
+    protected void connectorIsPresent() {
         assertThat(source.struct().getString(SourceInfo.DEBEZIUM_CONNECTOR_KEY))
                 .isEqualTo(Module.name());
     }
 
     @Test
-    public void serverNameIsPresent() {
+    protected void serverNameIsPresent() {
         assertThat(source.struct().getString(SourceInfo.SERVER_NAME_KEY)).isEqualTo("server_foo");
     }
 
     @Test
-    public void vgtidKeyspaceIsPresent() {
+    protected void vgtidKeyspaceIsPresent() {
         assertThat(source.struct().getString(SourceInfo.VGTID_KEY)).isEqualTo(VGTID_JSON);
     }
 
     @Test
-    public void shardIsPresent() {
+    protected void shardIsPresent() {
         assertThat(source.struct().getString(SourceInfo.SHARD_KEY)).isEqualTo(TEST_SHARD);
     }
 
     @Test
-    public void snapshotIsNotPresent() {
+    protected void snapshotIsNotPresent() {
         // If SnapshotRecord.FALSE, no snapshot is present
         assertThat(source.struct().getString(SourceInfo.SNAPSHOT_KEY)).isNull();
     }
 
     @Test
-    public void timestampIsPresent() {
+    protected void timestampIsPresent() {
         assertThat(source.struct().getInt64(SourceInfo.TIMESTAMP_KEY)).isEqualTo(1000);
     }
 
     @Test
-    public void databaseIsEmpty() {
+    protected void databaseIsEmpty() {
         assertThat(source.struct().getString(SourceInfo.DATABASE_NAME_KEY)).isEmpty();
     }
 
     @Test
-    public void tableIsPresent() {
+    protected void tableIsPresent() {
         assertThat(source.struct().getString(SourceInfo.TABLE_NAME_KEY)).isEqualTo("t");
     }
 
     @Test
-    public void keyspaceIsPresent() {
+    protected void keyspaceIsPresent() {
         assertThat(source.struct().getString(SourceInfo.KEYSPACE_NAME_KEY)).isEqualTo(TEST_KEYSPACE);
     }
 
     @Test
-    public void schemaIsCorrect() {
+    protected void schemaIsCorrect() {
         final Schema schema = SchemaBuilder.struct()
                 .name("io.debezium.connector.vitess.Source")
                 .version(SchemaFactory.SOURCE_INFO_DEFAULT_SCHEMA_VERSION)

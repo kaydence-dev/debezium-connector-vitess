@@ -11,7 +11,7 @@ import static io.debezium.connector.vitess.TestHelper.VGTID_JSON_SHARD1;
 import static io.debezium.connector.vitess.TestHelper.VGTID_JSON_SHARD2;
 import static io.debezium.connector.vitess.VgtidTest.VGTID_JSON;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.util.Collections;
 import java.util.Map;
@@ -26,7 +26,7 @@ import org.apache.kafka.connect.storage.OffsetBackingStore;
 import org.apache.kafka.connect.storage.OffsetStorageReader;
 import org.apache.kafka.connect.storage.OffsetStorageReaderImpl;
 import org.apache.kafka.connect.storage.OffsetStorageWriter;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.debezium.config.Configuration;
 import io.debezium.connector.common.BaseSourceTask;
@@ -36,13 +36,13 @@ import io.debezium.pipeline.ChangeEventSourceCoordinator;
 import io.debezium.util.Collect;
 import io.debezium.util.Testing;
 
-public class VitessConnectorTaskTest {
+class VitessConnectorTaskTest {
 
     private static final LogInterceptor logInterceptor = new LogInterceptor(BaseSourceTask.class);
     private static final LogInterceptor vitessLogInterceptor = new LogInterceptor(VitessConnectorTask.class);
 
     @Test
-    public void shouldStartWithTaskOffsetStorageEnabledAndNoOffsets() {
+    protected void shouldStartWithTaskOffsetStorageEnabledAndNoOffsets() {
         Configuration config = TestHelper
                 .defaultConfig(false, true, 1, 0, 1, null, VitessConnectorConfig.SnapshotMode.NEVER)
                 .with(VitessConnectorConfig.VITESS_TASK_KEY_CONFIG, "task0_0_1")
@@ -57,7 +57,7 @@ public class VitessConnectorTaskTest {
     }
 
     @Test
-    public void shouldStartWithTaskOffsetStorageDisabledAndNoOffsets() {
+    protected void shouldStartWithTaskOffsetStorageDisabledAndNoOffsets() {
         Configuration config = TestHelper.defaultConfig()
                 .with(VitessConnectorConfig.VITESS_TOTAL_TASKS_CONFIG, 1)
                 .with(VitessConnectorConfig.VITESS_TASK_SHARDS_CONFIG, "0")
@@ -70,7 +70,7 @@ public class VitessConnectorTaskTest {
     }
 
     @Test
-    public void shouldReadOffsetsWhenTaskOffsetStorageDisabled() {
+    protected void shouldReadOffsetsWhenTaskOffsetStorageDisabled() {
         Configuration config = TestHelper.defaultConfig()
                 .with(VitessConnectorConfig.VITESS_TOTAL_TASKS_CONFIG, 1)
                 .with(VitessConnectorConfig.VITESS_TASK_SHARDS_CONFIG, "0")
@@ -87,7 +87,7 @@ public class VitessConnectorTaskTest {
     }
 
     @Test
-    public void shouldReadCurrentGenOffsets() {
+    protected void shouldReadCurrentGenOffsets() {
         String taskKey = VitessConnector.getTaskKeyName(0, 1, 0);
         Configuration config = TestHelper
                 .defaultConfig(
@@ -112,7 +112,7 @@ public class VitessConnectorTaskTest {
     }
 
     @Test
-    public void shouldReadPreviousGenOffsets() {
+    protected void shouldReadPreviousGenOffsets() {
         String taskKeyPrevGen = VitessConnector.getTaskKeyName(0, 1, 0);
         ContextHelper helper = new ContextHelper();
         helper.storeOffsets(null, Map.of(taskKeyPrevGen, VGTID_JSON));
@@ -140,7 +140,7 @@ public class VitessConnectorTaskTest {
     }
 
     @Test
-    public void shouldReadPreviousGenOffsetsWhenTasksDecrease() {
+    protected void shouldReadPreviousGenOffsetsWhenTasksDecrease() {
         int prevGen = 0;
         int gen = 1;
         int prevNumTasks = 2;
@@ -176,7 +176,7 @@ public class VitessConnectorTaskTest {
     }
 
     @Test
-    public void shouldReadConfiguredOffsets() {
+    protected void shouldReadConfiguredOffsets() {
         int gen = 0;
         int numTasks = 1;
         String taskKey = VitessConnector.getTaskKeyName(0, numTasks, gen);

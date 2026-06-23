@@ -18,12 +18,12 @@ import org.apache.kafka.connect.data.Schema;
 import org.apache.kafka.connect.data.SchemaBuilder;
 import org.apache.kafka.connect.data.Struct;
 import org.apache.kafka.connect.source.SourceRecord;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.debezium.data.Envelope;
 import io.debezium.schema.SchemaFactory;
 
-public class UseLocalVgtidTest {
+class UseLocalVgtidTest {
 
     public static final String LOCAL_VGTID_JSON_WITH_LAST_PK_TEMPLATE = "[" +
             "{\"keyspace\":\"%s\",\"shard\":\"%s\",\"gtid\":\"%s\",\"table_p_ks\":[]}" +
@@ -36,7 +36,7 @@ public class UseLocalVgtidTest {
             TEST_GTID);
 
     @Test
-    public void shouldNotReplaceATableWithVgtidColumn() {
+    protected void shouldNotReplaceATableWithVgtidColumn() {
         Schema recordSchema = SchemaBuilder.struct()
                 .field(VGTID_KEY, Schema.STRING_SCHEMA)
                 .build();
@@ -87,7 +87,7 @@ public class UseLocalVgtidTest {
     }
 
     @Test
-    public void shouldReplaceWithLocalVgtid() {
+    protected void shouldReplaceWithLocalVgtid() {
         Schema recordSchema = SchemaBuilder.struct()
                 .field("id", Schema.STRING_SCHEMA)
                 .build();

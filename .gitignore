@@ -28,3 +28,6 @@ generated-sources/
 
 /state/
 bin/
+
+# graphify knowledge graph (kaydence tooling)
+graphify-out/

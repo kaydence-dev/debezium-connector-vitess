@@ -9,62 +9,62 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.sql.Types;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.debezium.connector.vitess.VitessType;
 
-public class VitessColumnValueTest {
+class VitessColumnValueTest {
 
     @Test
-    public void shouldConvertRawValueToBytes() {
+    protected void shouldConvertRawValueToBytes() {
         VitessColumnValue value = new VitessColumnValue("1".getBytes());
         assertThat(value.asBytes()).isEqualTo("1".getBytes());
     }
 
     @Test
-    public void shouldConvertRawValueToString() {
+    protected void shouldConvertRawValueToString() {
         VitessColumnValue value = new VitessColumnValue("1".getBytes());
         assertThat(value.asString()).isEqualTo("1");
     }
 
     @Test
-    public void shouldConvertRawValueToShort() {
+    protected void shouldConvertRawValueToShort() {
         VitessColumnValue value = new VitessColumnValue("1".getBytes());
         assertThat(value.asShort()).isEqualTo((short) 1);
     }
 
     @Test
-    public void shouldConvertRawValueToInteger() {
+    protected void shouldConvertRawValueToInteger() {
         VitessColumnValue value = new VitessColumnValue("1".getBytes());
         assertThat(value.asInteger()).isEqualTo(1);
     }
 
     @Test
-    public void shouldConvertRawValueToLong() {
+    protected void shouldConvertRawValueToLong() {
         VitessColumnValue value = new VitessColumnValue("1".getBytes());
         assertThat(value.asLong()).isEqualTo(1L);
     }
 
     @Test
-    public void shouldConvertRawValueToFloat() {
+    protected void shouldConvertRawValueToFloat() {
         VitessColumnValue value = new VitessColumnValue("1.2".getBytes());
         assertThat(value.asFloat()).isEqualTo(1.2F);
     }
 
     @Test
-    public void shouldConvertRawValueToDouble() {
+    protected void shouldConvertRawValueToDouble() {
         VitessColumnValue value = new VitessColumnValue("1.2".getBytes());
         assertThat(value.asDouble()).isEqualTo(1.2D);
     }
 
     @Test
-    public void shouldConvertRawValueToStringWhenUnknownIsSet() {
+    protected void shouldConvertRawValueToStringWhenUnknownIsSet() {
         VitessColumnValue value = new VitessColumnValue("1".getBytes());
         assertThat(value.asDefault(new VitessType("foo", Types.OTHER), true)).isEqualTo("1");
     }
 
     @Test
-    public void shouldConvertRawValueToNullWhenUnknownIsUnset() {
+    protected void shouldConvertRawValueToNullWhenUnknownIsUnset() {
         VitessColumnValue value = new VitessColumnValue("1".getBytes());
         assertThat(value.asDefault(new VitessType("foo", Types.OTHER), false)).isNull();
     }

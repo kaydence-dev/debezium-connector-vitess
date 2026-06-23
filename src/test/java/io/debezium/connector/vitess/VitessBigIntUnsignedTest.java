@@ -15,8 +15,8 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import org.apache.kafka.connect.data.Struct;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -25,7 +25,6 @@ import io.debezium.connector.vitess.connection.ReplicationMessage;
 import io.debezium.connector.vitess.connection.VStreamOutputMessageDecoder;
 import io.debezium.connector.vitess.connection.VStreamOutputReplicationMessage;
 import io.debezium.data.Envelope;
-import io.debezium.openlineage.DebeziumOpenLineageEmitter;
 import io.debezium.relational.CustomConverterRegistry;
 import io.debezium.relational.Table;
 import io.debezium.relational.TableSchema;
@@ -35,12 +34,11 @@ import io.debezium.spi.topic.TopicNamingStrategy;
 import io.debezium.util.Clock;
 import io.vitess.proto.Query;
 
-public class VitessBigIntUnsignedTest {
+class VitessBigIntUnsignedTest {
     private static final Logger LOGGER = LoggerFactory.getLogger(VitessChangeRecordEmitterTest.class);
 
-    @Before
-    public void setUp() {
-        DebeziumOpenLineageEmitter.init(TestHelper.defaultConfig().build().asMap(), "test_server");
+    @BeforeEach
+    protected void setUp() {
     }
 
     protected static Object getJavaValue(VitessConnectorConfig.BigIntUnsignedHandlingMode mode) {
@@ -93,7 +91,8 @@ public class VitessBigIntUnsignedTest {
         schema = new VitessDatabaseSchema(
                 connectorConfig,
                 SchemaNameAdjuster.create(),
-                (TopicNamingStrategy) DefaultTopicNamingStrategy.create(connectorConfig), new CustomConverterRegistry(Collections.emptyList()));
+                (TopicNamingStrategy) DefaultTopicNamingStrategy.create(connectorConfig), new CustomConverterRegistry(Collections.emptyList()),
+                new VitessTaskContext(config, connectorConfig));
         decoder = new VStreamOutputMessageDecoder(schema);
         // initialize schema by FIELD event
         decoder.processMessage(TestHelper.newFieldEvent(defaultColumnValues(mode)), null, null, false);
@@ -130,22 +129,22 @@ public class VitessBigIntUnsignedTest {
     }
 
     @Test
-    public void testHandlingModeString() throws Exception {
+    protected void testHandlingModeString() throws Exception {
         handleInsert(VitessConnectorConfig.BigIntUnsignedHandlingMode.STRING);
     }
 
     @Test
-    public void testHandlingModePrecise() throws Exception {
+    protected void testHandlingModePrecise() throws Exception {
         handleInsert(VitessConnectorConfig.BigIntUnsignedHandlingMode.PRECISE);
     }
 
     @Test
-    public void testHandlingModeLong() throws Exception {
+    protected void testHandlingModeLong() throws Exception {
         handleInsert(VitessConnectorConfig.BigIntUnsignedHandlingMode.LONG);
     }
 
     @Test
-    public void testHandlingModeDefault() throws Exception {
+    protected void testHandlingModeDefault() throws Exception {
         handleInsert(null);
     }
 
