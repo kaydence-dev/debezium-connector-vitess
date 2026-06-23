@@ -19,10 +19,10 @@ import static io.debezium.connector.vitess.TestHelper.TEST_SHARDED_KEYSPACE;
 import static io.debezium.connector.vitess.TestHelper.TEST_SHARD_TO_EPOCH;
 import static io.debezium.connector.vitess.TestHelper.TEST_UNSHARDED_KEYSPACE;
 import static io.debezium.connector.vitess.TestHelper.VGTID_JSON_TEMPLATE;
-import static junit.framework.TestCase.assertEquals;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.math.BigDecimal;
 import java.nio.ByteBuffer;
@@ -49,9 +49,9 @@ import org.apache.kafka.connect.data.SchemaBuilder;
 import org.apache.kafka.connect.data.Struct;
 import org.apache.kafka.connect.source.SourceRecord;
 import org.awaitility.Awaitility;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -83,26 +83,26 @@ import io.debezium.relational.TableId;
 import io.debezium.util.Collect;
 import io.debezium.util.Testing;
 
-public class VitessConnectorIT extends AbstractVitessConnectorTest {
+class VitessConnectorIT extends AbstractVitessConnectorTest {
     private static final Logger LOGGER = LoggerFactory.getLogger(VitessConnectorIT.class);
 
     private TestConsumer consumer;
     private VitessConnector connector;
     private AtomicBoolean isConnectorRunning = new AtomicBoolean(false);
 
-    @Before
-    public void before() {
+    @BeforeEach
+    protected void before() {
         Testing.Print.enable();
     }
 
-    @After
-    public void after() {
+    @AfterEach
+    protected void after() {
         stopConnector();
         assertConnectorNotRunning();
     }
 
     @Test
-    public void shouldValidateConnectorConfigDef() {
+    protected void shouldValidateConnectorConfigDef() {
         connector = new VitessConnector();
         ConfigDef configDef = connector.config();
         assertThat(configDef).isNotNull();
@@ -112,7 +112,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
     }
 
     @Test
-    public void shouldNotStartWithInvalidConfiguration() {
+    protected void shouldNotStartWithInvalidConfiguration() {
         // use an empty configuration which should be invalid because of the lack of DB connection
         // details
         Configuration config = Configuration.create().build();
@@ -130,7 +130,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
     }
 
     @Test
-    public void shouldValidateMinimalConfiguration() {
+    protected void shouldValidateMinimalConfiguration() {
         Configuration config = TestHelper.defaultConfig().build();
         VitessConnector connector = new VitessConnector();
         connector.start(config.asMap());
@@ -139,13 +139,12 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
                 .configValues()
                 .forEach(
                         configValue -> assertTrue(
-                                "Unexpected error for: " + configValue.name(),
-                                configValue.errorMessages().isEmpty()));
+                                configValue.errorMessages().isEmpty(), "Unexpected error for: " + configValue.name()));
     }
 
     @Test
     @FixFor("DBZ-2776")
-    public void shouldReceiveChangesForInsertsWithNumericTypes() throws Exception {
+    protected void shouldReceiveChangesForInsertsWithNumericTypes() throws Exception {
         TestHelper.executeDDL("vitess_create_tables.ddl");
         startConnector();
         assertConnectorIsRunning();
@@ -159,7 +158,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
 
     @Test
     @FixFor("DBZ-2776")
-    public void shouldReceiveChangesForInsertsWithStringTypes() throws Exception {
+    protected void shouldReceiveChangesForInsertsWithStringTypes() throws Exception {
         TestHelper.executeDDL("vitess_create_tables.ddl");
         startConnector();
         assertConnectorIsRunning();
@@ -173,7 +172,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
 
     @Test
     @FixFor("DBZ-2776")
-    public void shouldReceiveChangesForInsertsWithByteTypes() throws Exception {
+    protected void shouldReceiveChangesForInsertsWithByteTypes() throws Exception {
         TestHelper.executeDDL("vitess_create_tables.ddl");
         startConnector();
         assertConnectorIsRunning();
@@ -187,7 +186,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
 
     @Test
     @FixFor("DBZ-2776")
-    public void shouldReceiveChangesForInsertsWithSetTypes() throws Exception {
+    protected void shouldReceiveChangesForInsertsWithSetTypes() throws Exception {
         TestHelper.executeDDL("vitess_create_tables.ddl");
         startConnector();
         assertConnectorIsRunning();
@@ -201,7 +200,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
 
     @Test
     @FixFor("DBZ-7962")
-    public void shouldReceiveHeartbeatEvents() throws Exception {
+    protected void shouldReceiveHeartbeatEvents() throws Exception {
         TestHelper.executeDDL("vitess_create_tables.ddl");
         startConnector(config -> config.with(
                 Heartbeat.HEARTBEAT_INTERVAL.name(), 1000),
@@ -222,7 +221,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
 
     @Test
     @FixFor("DBZ-8775")
-    public void shouldStreamKeyspaceHeartbeats() throws Exception {
+    protected void shouldStreamKeyspaceHeartbeats() throws Exception {
         TestHelper.executeDDL("vitess_create_tables.ddl", TEST_HEARTBEAT_KEYSPACE);
         String tableInclude = TEST_HEARTBEAT_KEYSPACE + ".heartbeat";
         startConnector(config -> config
@@ -250,7 +249,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
 
     @Test
     @FixFor("DBZ-8775")
-    public void shouldStreamKeyspaceHeartbeatsDuringSnapshot() throws Exception {
+    protected void shouldStreamKeyspaceHeartbeatsDuringSnapshot() throws Exception {
         TestHelper.executeDDL("vitess_create_tables.ddl", TEST_HEARTBEAT_KEYSPACE);
         String numericTable = "numeric_table";
         String heartbeatTable = "heartbeat";
@@ -346,7 +345,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
 
     @Test
     @FixFor("DBZ-7962")
-    public void shouldReceiveHeartbeatEventsShardedKeyspace() throws Exception {
+    protected void shouldReceiveHeartbeatEventsShardedKeyspace() throws Exception {
         TestHelper.executeDDL("vitess_create_tables.ddl");
         String expectedShard = "-80";
         startConnector(config -> config.with(
@@ -374,7 +373,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
 
     @Test
     @FixFor("DBZ-8325")
-    public void shouldReceiveSchemaChangeEventAfterDataChangeEvent() throws Exception {
+    protected void shouldReceiveSchemaChangeEventAfterDataChangeEvent() throws Exception {
         TestHelper.executeDDL("vitess_create_tables.ddl");
         // startConnector();
         startConnector(config -> config
@@ -417,7 +416,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
 
     @Test
     @FixFor("DBZ-8325")
-    public void shouldSupportOverrideDataChangeAndSchemaChangeTopics() throws Exception {
+    protected void shouldSupportOverrideDataChangeAndSchemaChangeTopics() throws Exception {
         TestHelper.executeDDL("vitess_create_tables.ddl");
         // startConnector();
         String overrideDataChangeTopicPrefix = "data.alternate.prefix";
@@ -461,7 +460,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
 
     @Test
     @FixFor("DBZ-8325")
-    public void shouldReceiveSchemaEventsShardedBeforeAnyDataEvents() throws Exception {
+    protected void shouldReceiveSchemaEventsShardedBeforeAnyDataEvents() throws Exception {
         String keyspace = TEST_SHARDED_KEYSPACE;
         String table = keyspace + ".ddl_table";
         TestHelper.executeDDL("vitess_create_tables.ddl", keyspace);
@@ -524,7 +523,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
 
     @Test
     @FixFor("DBZ-2776")
-    public void shouldReceiveChangesForInsertsWithEnum() throws Exception {
+    protected void shouldReceiveChangesForInsertsWithEnum() throws Exception {
         TestHelper.executeDDL("vitess_create_tables.ddl");
         startConnector();
         assertConnectorIsRunning();
@@ -539,7 +538,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
 
     @Test
     @FixFor("DBZ-2776")
-    public void shouldReceiveChangesForInsertsWithAmbiguous() throws Exception {
+    protected void shouldReceiveChangesForInsertsWithAmbiguous() throws Exception {
         TestHelper.executeDDL("vitess_create_tables.ddl");
         startConnector();
         assertConnectorIsRunning();
@@ -553,7 +552,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
     }
 
     @Test
-    public void shouldReceiveChangesForInsertsWithTimestampTypes() throws Exception {
+    protected void shouldReceiveChangesForInsertsWithTimestampTypes() throws Exception {
         TestHelper.executeDDL("vitess_create_tables.ddl");
         startConnector();
         assertConnectorIsRunning();
@@ -566,7 +565,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
     }
 
     @Test
-    public void shouldReceiveChangesForInsertsWithTimestampTypesZeroValues() throws Exception {
+    protected void shouldReceiveChangesForInsertsWithTimestampTypesZeroValues() throws Exception {
         TestHelper.executeDDL("vitess_create_tables.ddl");
         startConnector();
         assertConnectorIsRunning();
@@ -579,7 +578,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
     }
 
     @Test
-    public void shouldReceiveChangesForInsertsWithTimestampTypesZeroValuesNullable() throws Exception {
+    protected void shouldReceiveChangesForInsertsWithTimestampTypesZeroValuesNullable() throws Exception {
         TestHelper.executeDDL("vitess_create_tables.ddl");
         startConnector();
         assertConnectorIsRunning();
@@ -592,7 +591,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
     }
 
     @Test
-    public void shouldReceiveChangesForInsertsWithTimestampTypesZeroValueToNull() throws Exception {
+    protected void shouldReceiveChangesForInsertsWithTimestampTypesZeroValueToNull() throws Exception {
         TestHelper.executeDDL("vitess_create_tables.ddl");
         startConnector(config -> config.with(
                 VitessConnectorConfig.OVERRIDE_DATETIME_TO_NULLABLE, "true"), false);
@@ -606,7 +605,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
     }
 
     @Test
-    public void shouldReceiveChangesForInsertsWithTimestampTypesZeroValueToNullWithEpoch() throws Exception {
+    protected void shouldReceiveChangesForInsertsWithTimestampTypesZeroValueToNullWithEpoch() throws Exception {
         TestHelper.executeDDL("vitess_create_tables.ddl");
         startConnector(config -> config.with(
                 VitessConnectorConfig.OVERRIDE_DATETIME_TO_NULLABLE, "true"), false);
@@ -620,7 +619,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
     }
 
     @Test
-    public void shouldReceiveChangesForInsertsWithTimestampTypesConnect() throws Exception {
+    protected void shouldReceiveChangesForInsertsWithTimestampTypesConnect() throws Exception {
         TestHelper.executeDDL("vitess_create_tables.ddl");
         startConnector(config -> config.with(
                 VitessConnectorConfig.TIME_PRECISION_MODE, TemporalPrecisionMode.CONNECT),
@@ -635,7 +634,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
     }
 
     @Test
-    public void shouldReceiveChangesForInsertsWithTimestampTypesPrecision() throws Exception {
+    protected void shouldReceiveChangesForInsertsWithTimestampTypesPrecision() throws Exception {
         TestHelper.executeDDL("vitess_create_tables.ddl");
         startConnector();
         assertConnectorIsRunning();
@@ -648,7 +647,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
     }
 
     @Test
-    public void shouldReceiveChangesForInsertsWithTimestampTypesPrecisionConnect() throws Exception {
+    protected void shouldReceiveChangesForInsertsWithTimestampTypesPrecisionConnect() throws Exception {
         TestHelper.executeDDL("vitess_create_tables.ddl");
         startConnector(config -> config.with(
                 VitessConnectorConfig.TIME_PRECISION_MODE, TemporalPrecisionMode.CONNECT),
@@ -663,7 +662,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
     }
 
     @Test
-    public void shouldReceiveChangesForInsertsWithTimestampTypesPrecisionString() throws Exception {
+    protected void shouldReceiveChangesForInsertsWithTimestampTypesPrecisionString() throws Exception {
         TestHelper.executeDDL("vitess_create_tables.ddl");
         startConnector(config -> config.with(
                 VitessConnectorConfig.TIME_PRECISION_MODE, TemporalPrecisionMode.ISOSTRING),
@@ -678,7 +677,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
     }
 
     @Test
-    public void shouldConsumeEventsWithTruncatedColumn() throws Exception {
+    protected void shouldConsumeEventsWithTruncatedColumn() throws Exception {
         TestHelper.executeDDL("vitess_create_tables.ddl");
         final String truncateConfigValue = schemasAndValuesForStringTypesTruncated().stream().map(
                 x -> String.format("%s.%s.%s", TEST_UNSHARDED_KEYSPACE, "string_table", x.getFieldName())).collect(Collectors.joining(","));
@@ -696,7 +695,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
     }
 
     @Test
-    public void shouldTruncateByteArray() throws Exception {
+    protected void shouldTruncateByteArray() throws Exception {
 
         TestHelper.executeDDL("vitess_create_tables.ddl");
         startConnector(builder -> builder.with(
@@ -719,7 +718,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
     }
 
     @Test
-    public void shouldConsumeEventsWithExcludedColumn() throws Exception {
+    protected void shouldConsumeEventsWithExcludedColumn() throws Exception {
         String columnToExlude = "mediumtext_col";
         String someColumnIncluded = "varchar_col";
         TestHelper.executeDDL("vitess_create_tables.ddl");
@@ -741,7 +740,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
     }
 
     @Test
-    public void shouldReceiveBytesAsBytes() throws Exception {
+    protected void shouldReceiveBytesAsBytes() throws Exception {
         TestHelper.executeDDL("vitess_create_tables.ddl");
         startConnector(config -> config.with(CommonConnectorConfig.BINARY_HANDLING_MODE, CommonConnectorConfig.BinaryHandlingMode.BYTES), false);
         assertConnectorIsRunning();
@@ -754,7 +753,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
     }
 
     @Test
-    public void shouldReceiveBytesAsBase64String() throws Exception {
+    protected void shouldReceiveBytesAsBase64String() throws Exception {
         TestHelper.executeDDL("vitess_create_tables.ddl");
         startConnector(config -> config.with(VitessConnectorConfig.BINARY_HANDLING_MODE, VitessConnectorConfig.BinaryHandlingMode.BASE64), false);
         assertConnectorIsRunning();
@@ -767,7 +766,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
     }
 
     @Test
-    public void shouldReceiveBytesAsHexString() throws Exception {
+    protected void shouldReceiveBytesAsHexString() throws Exception {
         TestHelper.executeDDL("vitess_create_tables.ddl");
         startConnector(config -> config.with(VitessConnectorConfig.BINARY_HANDLING_MODE, VitessConnectorConfig.BinaryHandlingMode.HEX), false);
         assertConnectorIsRunning();
@@ -780,7 +779,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
     }
 
     @Test
-    public void shouldOffsetIncrementAfterDDL() throws Exception {
+    protected void shouldOffsetIncrementAfterDDL() throws Exception {
         TestHelper.executeDDL("vitess_create_tables.ddl");
         startConnector();
         assertConnectorIsRunning();
@@ -810,7 +809,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
 
     @Test
     @FixFor("DBZ-4353")
-    public void shouldSchemaUpdatedAfterOnlineDdl() throws Exception {
+    protected void shouldSchemaUpdatedAfterOnlineDdl() throws Exception {
         TestHelper.executeDDL("vitess_create_tables.ddl");
         startConnector();
         assertConnectorIsRunning();
@@ -850,7 +849,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
     }
 
     @Test
-    public void shouldSameTransactionLastRowOffsetBeNewVgtid() throws Exception {
+    protected void shouldSameTransactionLastRowOffsetBeNewVgtid() throws Exception {
         TestHelper.executeDDL("vitess_create_tables.ddl");
         startConnector();
         assertConnectorIsRunning();
@@ -884,7 +883,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
     }
 
     @Test
-    public void shouldMultipleRowsInSameStmtLastRowOffsetBeNewVgtid() throws Exception {
+    protected void shouldMultipleRowsInSameStmtLastRowOffsetBeNewVgtid() throws Exception {
         TestHelper.executeDDL("vitess_create_tables.ddl");
         startConnector();
         assertConnectorIsRunning();
@@ -932,7 +931,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
     }
 
     @Test
-    public void shouldUsePrevVgtidAsOffsetWhenNoVgtidInGrpcResponse() throws Exception {
+    protected void shouldUsePrevVgtidAsOffsetWhenNoVgtidInGrpcResponse() throws Exception {
         Testing.Print.disable();
         TestHelper.executeDDL("vitess_create_tables.ddl");
         startConnector();
@@ -969,7 +968,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
     }
 
     @Test
-    public void shouldProvideOrderedTransactionMetadata() throws Exception {
+    protected void shouldProvideOrderedTransactionMetadata() throws Exception {
         TestHelper.executeDDL("vitess_create_tables.ddl", TEST_SHARDED_KEYSPACE);
         TestHelper.applyVSchema("vitess_vschema.json");
         startConnector(config -> config
@@ -1013,7 +1012,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
     }
 
     @Test
-    public void shouldUseLocalVgtid() throws Exception {
+    protected void shouldUseLocalVgtid() throws Exception {
         TestHelper.executeDDL("vitess_create_tables.ddl", TEST_SHARDED_KEYSPACE);
         TestHelper.applyVSchema("vitess_vschema.json");
         startConnector(config -> config
@@ -1048,7 +1047,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
     }
 
     @Test
-    public void shouldProvideTransactionMetadataWithoutIdOrTransactionTopic() throws Exception {
+    protected void shouldProvideTransactionMetadataWithoutIdOrTransactionTopic() throws Exception {
         TestHelper.executeDDL("vitess_create_tables.ddl", TEST_SHARDED_KEYSPACE);
         TestHelper.applyVSchema("vitess_vschema.json");
         startConnector(config -> config
@@ -1091,7 +1090,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
     }
 
     @Test
-    public void shouldProvideTransactionMetadataWithoutIdOrTransactionTopicAndUseLocalVgtid() throws Exception {
+    protected void shouldProvideTransactionMetadataWithoutIdOrTransactionTopicAndUseLocalVgtid() throws Exception {
         TestHelper.executeDDL("vitess_create_tables.ddl", TEST_SHARDED_KEYSPACE);
         TestHelper.applyVSchema("vitess_vschema.json");
         startConnector(config -> config
@@ -1138,7 +1137,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
     }
 
     @Test
-    public void shouldIncrementEpochWhenFastForwardVgtidWithOrderedTransactionMetadata() throws Exception {
+    protected void shouldIncrementEpochWhenFastForwardVgtidWithOrderedTransactionMetadata() throws Exception {
         TestHelper.executeDDL("vitess_create_tables.ddl", TEST_SHARDED_KEYSPACE);
         TestHelper.applyVSchema("vitess_vschema.json");
 
@@ -1203,7 +1202,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
 
     @Test
     @FixFor("DBZ-5063")
-    public void shouldUseSameTransactionIdWhenMultiGrpcResponses() throws Exception {
+    protected void shouldUseSameTransactionIdWhenMultiGrpcResponses() throws Exception {
         Testing.Print.disable();
         TestHelper.executeDDL("vitess_create_tables.ddl");
         startConnector(config -> config.with(CommonConnectorConfig.PROVIDE_TRANSACTION_METADATA, true), false);
@@ -1288,7 +1287,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
     }
 
     @Test
-    public void shouldStreamFromKeyspaceWithEmptyShardsAndExplicitShardList() throws Exception {
+    protected void shouldStreamFromKeyspaceWithEmptyShardsAndExplicitShardList() throws Exception {
         final boolean hasMultipleShards = false;
         Configuration.Builder configBuilder = TestHelper.defaultConfig(true, true, 1, 0, 1, null, null);
         configBuilder = configBuilder
@@ -1324,7 +1323,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
     }
 
     @Test
-    public void shouldAutoFilterEmptyShardsFromKeyspace() throws Exception {
+    protected void shouldAutoFilterEmptyShardsFromKeyspace() throws Exception {
         final boolean hasMultipleShards = false;
         Configuration.Builder configBuilder = TestHelper.defaultConfig(true, true, 1, 0, 1, null, null);
         configBuilder = configBuilder
@@ -1358,7 +1357,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
     }
 
     @Test
-    public void shouldAutoFilterEmptyShardsWithTableIncludeList() throws Exception {
+    protected void shouldAutoFilterEmptyShardsWithTableIncludeList() throws Exception {
         final boolean hasMultipleShards = false;
         String tableInclude = TEST_EMPTY_SHARD_KEYSPACE + ".numeric_table";
         Configuration.Builder configBuilder = TestHelper.defaultConfig(true, true, 1, 0, 1, null, null);
@@ -1395,7 +1394,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
     }
 
     @Test
-    public void shouldAutoFilterEmptyShardsWithTableIncludeListAndShardList() throws Exception {
+    protected void shouldAutoFilterEmptyShardsWithTableIncludeListAndShardList() throws Exception {
         final boolean hasMultipleShards = false;
         String tableInclude = TEST_EMPTY_SHARD_KEYSPACE + ".numeric_table";
         Configuration.Builder configBuilder = TestHelper.defaultConfig(true, true, 1, 0, 1, null, null);
@@ -1434,7 +1433,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
     }
 
     @Test
-    public void shouldMultiShardSubscriptionHaveMultiShardGtidsInVgtid() throws Exception {
+    protected void shouldMultiShardSubscriptionHaveMultiShardGtidsInVgtid() throws Exception {
         final boolean hasMultipleShards = true;
 
         TestHelper.executeDDL("vitess_create_tables.ddl", TEST_SHARDED_KEYSPACE);
@@ -1448,7 +1447,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
     }
 
     @Test
-    public void shouldMultiShardConfigSubscriptionHaveMultiShardGtidsInVgtid() throws Exception {
+    protected void shouldMultiShardConfigSubscriptionHaveMultiShardGtidsInVgtid() throws Exception {
         final boolean hasMultipleShards = true;
 
         TestHelper.executeDDL("vitess_create_tables.ddl", TEST_SHARDED_KEYSPACE);
@@ -1462,7 +1461,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
     }
 
     @Test
-    public void shouldMultiShardMultiTaskConfigSubscriptionHaveMultiShardGtidsInVgtid() throws Exception {
+    protected void shouldMultiShardMultiTaskConfigSubscriptionHaveMultiShardGtidsInVgtid() throws Exception {
         final boolean hasMultipleShards = true;
 
         TestHelper.executeDDL("vitess_create_tables.ddl", TEST_SHARDED_KEYSPACE);
@@ -1489,7 +1488,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
     }
 
     @Test
-    public void shouldScaleDownTasksReadPriorOffsets() throws Exception {
+    protected void shouldScaleDownTasksReadPriorOffsets() throws Exception {
         final boolean hasMultipleShards = true;
 
         Configuration.Builder configBuilder = TestHelper.defaultConfig(
@@ -1547,7 +1546,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
     }
 
     @Test
-    public void shouldMaintainEpochMapWithChangeInOffsetStoragePerTask() throws Exception {
+    protected void shouldMaintainEpochMapWithChangeInOffsetStoragePerTask() throws Exception {
         TestHelper.executeDDL("vitess_create_tables.ddl", TEST_SHARDED_KEYSPACE);
         TestHelper.applyVSchema("vitess_vschema.json");
 
@@ -1651,7 +1650,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
 
     @Test
     @FixFor("DBZ-2578")
-    public void shouldUseMultiColumnPkAsRecordKey() throws Exception {
+    protected void shouldUseMultiColumnPkAsRecordKey() throws Exception {
         final boolean hasMultipleShards = true;
 
         TestHelper.executeDDL("vitess_create_tables.ddl", TEST_SHARDED_KEYSPACE);
@@ -1676,7 +1675,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
 
     @Test
     @FixFor("DBZ-2578")
-    public void shouldUseUniqueKeyAsRecordKey() throws Exception {
+    protected void shouldUseUniqueKeyAsRecordKey() throws Exception {
         final LogInterceptor logInterceptor = new LogInterceptor(VitessReplicationConnection.class);
         final boolean hasMultipleShards = true;
 
@@ -1701,7 +1700,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
 
     @Test
     @FixFor("DBZ-2578")
-    public void shouldNotHaveRecordKeyIfNoPrimaryKeyUniqueKey() throws Exception {
+    protected void shouldNotHaveRecordKeyIfNoPrimaryKeyUniqueKey() throws Exception {
         final boolean hasMultipleShards = true;
 
         TestHelper.executeDDL("vitess_create_tables.ddl", TEST_SHARDED_KEYSPACE);
@@ -1716,7 +1715,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
 
     @Test
     @FixFor("DBZ-2578")
-    public void shouldConvertVarcharCharacterSetCollateColumnToString() throws Exception {
+    protected void shouldConvertVarcharCharacterSetCollateColumnToString() throws Exception {
         final boolean hasMultipleShards = false;
 
         TestHelper.executeDDL("vitess_create_tables.ddl", TEST_UNSHARDED_KEYSPACE);
@@ -1732,7 +1731,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
 
     @Test
     @FixFor("DBZ-2578")
-    public void shouldPrioritizePrimaryKeyAsRecordKey() throws Exception {
+    protected void shouldPrioritizePrimaryKeyAsRecordKey() throws Exception {
         final boolean hasMultipleShards = true;
 
         TestHelper.executeDDL("vitess_create_tables.ddl", TEST_SHARDED_KEYSPACE);
@@ -1747,7 +1746,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
 
     @Test
     @FixFor("DBZ-2836")
-    public void shouldTaskFailIfColumnNameInvalid() throws Exception {
+    protected void shouldTaskFailIfColumnNameInvalid() throws Exception {
         final LogInterceptor logInterceptor = new LogInterceptor(VitessErrorHandler.class);
         TestHelper.executeDDL("vitess_create_tables.ddl");
 
@@ -1770,7 +1769,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
 
     @Test
     @FixFor("DBZ-2852")
-    public void shouldTaskFailIfUsernamePasswordInvalid() throws InterruptedException {
+    protected void shouldTaskFailIfUsernamePasswordInvalid() throws InterruptedException {
         Configuration.Builder configBuilder = TestHelper
                 .defaultConfig()
                 .with(VitessConnectorConfig.VTGATE_USER, "incorrect_username")
@@ -1790,7 +1789,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
 
     @Test
     @FixFor("DBZ-2851")
-    public void shouldSanitizeFieldNames() throws Exception {
+    protected void shouldSanitizeFieldNames() throws Exception {
         TestHelper.executeDDL("vitess_create_tables.ddl");
         TestHelper.execute("ALTER TABLE numeric_table ADD `-foo-` INT default 10;");
 
@@ -1807,7 +1806,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
 
     @Test
     @FixFor("DBZ-2906")
-    public void shouldSanitizeDecimalValue() throws Exception {
+    protected void shouldSanitizeDecimalValue() throws Exception {
         TestHelper.executeDDL("vitess_create_tables.ddl");
         TestHelper.execute("ALTER TABLE numeric_table ADD decimal_col2 DECIMAL(14, 4) DEFAULT 12.3400;");
         TestHelper.execute("ALTER TABLE numeric_table ADD decimal_col3 DECIMAL(14, 4) DEFAULT -12.3400;");
@@ -1826,7 +1825,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
 
     @Test
     @FixFor("DBZ-3668")
-    public void shouldOutputRecordsInCloudEventsFormat() throws Exception {
+    protected void shouldOutputRecordsInCloudEventsFormat() throws Exception {
         final LogInterceptor logInterceptor = new LogInterceptor(VitessReplicationConnection.class);
         TestHelper.executeDDL("vitess_create_tables.ddl");
 
@@ -1854,17 +1853,17 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
     }
 
     @Test
-    public void testNoPerTaskOffsetStorage() throws Exception {
+    protected void testNoPerTaskOffsetStorage() throws Exception {
         testOffsetStorage(false);
     }
 
     @Test
-    public void testPerTaskOffsetStorage() throws Exception {
+    protected void testPerTaskOffsetStorage() throws Exception {
         testOffsetStorage(true);
     }
 
     @Test
-    public void testTableIncludeFilter() throws Exception {
+    protected void testTableIncludeFilter() throws Exception {
         TestHelper.executeDDL("vitess_create_tables.ddl");
         String tableInclude = TEST_UNSHARDED_KEYSPACE + "." + "numeric_table";
         startConnector(Function.identity(), false, false, 1, -1, -1, tableInclude, "");
@@ -1879,14 +1878,14 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
     }
 
     @Test
-    public void testGetVitessShards() throws Exception {
+    protected void testGetVitessShards() throws Exception {
         VitessConnectorConfig config = new VitessConnectorConfig(TestHelper.defaultConfig().build());
         Set<String> shards = new HashSet<>(new VitessMetadata(config).getShards());
         assertEquals(new HashSet<>(Arrays.asList("0")), shards);
     }
 
     @Test
-    public void testGetKeyspaceTables() throws Exception {
+    protected void testGetKeyspaceTables() throws Exception {
         TestHelper.executeDDL("vitess_create_tables.ddl");
         VitessConnectorConfig config = new VitessConnectorConfig(TestHelper.defaultConfig().build());
         Set<String> tables = new HashSet<>(new VitessMetadata(config).getTables());
@@ -1901,7 +1900,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
     }
 
     @Test
-    public void testCopyAndReplicateTable() throws Exception {
+    protected void testCopyAndReplicateTable() throws Exception {
         TestHelper.executeDDL("vitess_create_tables.ddl");
         TestHelper.execute(INSERT_NUMERIC_TYPES_STMT, TEST_UNSHARDED_KEYSPACE);
         String tableInclude = TEST_UNSHARDED_KEYSPACE + "." + "numeric_table";
@@ -1921,7 +1920,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
     }
 
     @Test
-    public void testSnapshotForTableWithEnums() throws Exception {
+    protected void testSnapshotForTableWithEnums() throws Exception {
         TestHelper.executeDDL("vitess_create_tables.ddl");
         int expectedSnapshotRecordsCount = 10;
         int expectedStreamingRecordsCount = 1;
@@ -1968,7 +1967,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
     }
 
     @Test
-    public void testSnapshotForTableWithEnumsAmbiguous() throws Exception {
+    protected void testSnapshotForTableWithEnumsAmbiguous() throws Exception {
         TestHelper.executeDDL("vitess_create_tables.ddl");
         int expectedSnapshotRecordsCount = 10;
         int streamingRecordsCount = 1;
@@ -2015,7 +2014,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
     }
 
     @Test
-    public void testVgtidIncludesLastPkDuringTableCopy() throws Exception {
+    protected void testVgtidIncludesLastPkDuringTableCopy() throws Exception {
         TestHelper.executeDDL("vitess_create_tables.ddl");
         int expectedSnapshotRecordsCount = 10;
         final String tableName = "numeric_table";
@@ -2056,7 +2055,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
     }
 
     @Test
-    public void testMidSnapshotRecoveryLargeTable() throws Exception {
+    protected void testMidSnapshotRecoveryLargeTable() throws Exception {
         TestHelper.executeDDL("vitess_create_tables.ddl");
         int expectedSnapshotRecordsCount = 10000;
         String tableName = "numeric_table";
@@ -2089,7 +2088,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
     }
 
     @Test
-    public void testRepeatEventWithLastVgtid() throws Exception {
+    protected void testRepeatEventWithLastVgtid() throws Exception {
         TestHelper.executeDDL("vitess_create_tables.ddl");
         String tableInclude = TEST_UNSHARDED_KEYSPACE + "." + "pk_single_unique_key_table";
         startConnector(Function.identity(), false, false, 1,
@@ -2146,7 +2145,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
     }
 
     @Test
-    public void testResumeSnapshotOnLastPkSingleTable() throws Exception {
+    protected void testResumeSnapshotOnLastPkSingleTable() throws Exception {
         TestHelper.executeDDL("vitess_create_tables.ddl");
         int totalRecordsInTable = 10;
         for (int i = 1; i <= totalRecordsInTable; i++) {
@@ -2182,7 +2181,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
     }
 
     @Test
-    public void testCopyNoRecordsAndReplicateTable() throws Exception {
+    protected void testCopyNoRecordsAndReplicateTable() throws Exception {
         TestHelper.executeDDL("vitess_create_tables.ddl");
 
         String tableInclude = TEST_UNSHARDED_KEYSPACE + "." + "numeric_table";
@@ -2197,7 +2196,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
     }
 
     @Test
-    public void testTablesToCopyFlagUsedWithEmptyGtid() throws Exception {
+    protected void testTablesToCopyFlagUsedWithEmptyGtid() throws Exception {
         TestHelper.executeDDL("vitess_create_tables.ddl");
 
         // Insert records into multiple tables before starting the connector
@@ -2257,7 +2256,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
     }
 
     @Test
-    public void testTablesToCopyIgnoredWithCurrentGtid() throws Exception {
+    protected void testTablesToCopyIgnoredWithCurrentGtid() throws Exception {
         TestHelper.executeDDL("vitess_create_tables.ddl");
 
         // Insert records into multiple tables before starting the connector
@@ -2300,7 +2299,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
     }
 
     @Test
-    public void testTablesToCopyIgnoredAfterStreamingStarted() throws Exception {
+    protected void testTablesToCopyIgnoredAfterStreamingStarted() throws Exception {
         TestHelper.executeDDL("vitess_create_tables.ddl");
 
         // Configure connector without snapshot.mode.tables initially
@@ -2371,7 +2370,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
     }
 
     @Test
-    public void testInitialSnapshotModeHaveMultiShard() throws Exception {
+    protected void testInitialSnapshotModeHaveMultiShard() throws Exception {
         final boolean hasMultipleShards = true;
 
         TestHelper.executeDDL("vitess_create_tables.ddl", TEST_SHARDED_KEYSPACE);
@@ -2394,7 +2393,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
     }
 
     @Test
-    public void testCopyTableAndRestart() throws Exception {
+    protected void testCopyTableAndRestart() throws Exception {
         TestHelper.executeDDL("vitess_create_tables.ddl");
         TestHelper.execute(INSERT_NUMERIC_TYPES_STMT, TEST_UNSHARDED_KEYSPACE);
 
@@ -2422,7 +2421,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
     }
 
     @Test
-    public void testCopyAndReplicatePerTaskOffsetStorage() throws Exception {
+    protected void testCopyAndReplicatePerTaskOffsetStorage() throws Exception {
         TestHelper.executeDDL("vitess_create_tables.ddl");
         TestHelper.execute(INSERT_NUMERIC_TYPES_STMT, TEST_UNSHARDED_KEYSPACE);
         String tableInclude = TEST_UNSHARDED_KEYSPACE + "." + "numeric_table";
@@ -2649,7 +2648,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
     }
 
     private SourceRecord assertRecordInserted(String expectedTopicName) {
-        assertFalse("records not generated", consumer.isEmpty());
+        assertFalse(consumer.isEmpty(), "records not generated");
         SourceRecord insertedRecord = consumer.remove();
         return assertRecordInserted(insertedRecord, expectedTopicName);
     }
@@ -2659,13 +2658,13 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
     }
 
     private SourceRecord assertRecordInserted(String expectedTopicName, String pkField, Object pkValue) {
-        assertFalse("records not generated", consumer.isEmpty());
+        assertFalse(consumer.isEmpty(), "records not generated");
         SourceRecord insertedRecord = consumer.remove();
         return assertRecordInserted(insertedRecord, expectedTopicName, pkField, pkValue);
     }
 
     private SourceRecord assertRecordUpdated() {
-        assertFalse("records not generated", consumer.isEmpty());
+        assertFalse(consumer.isEmpty(), "records not generated");
         SourceRecord updatedRecord = consumer.remove();
         return assertRecordUpdated(updatedRecord);
     }
@@ -2700,7 +2699,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
     }
 
     private SourceRecord assertRecordBeginSourceRecord() {
-        assertFalse("records not generated", consumer.isEmpty());
+        assertFalse(consumer.isEmpty(), "records not generated");
         SourceRecord record = consumer.remove();
         return record;
     }
@@ -2724,7 +2723,7 @@ public class VitessConnectorIT extends AbstractVitessConnectorTest {
      * @param expectedEventCount The expected event count
      */
     private void assertRecordEnd(String expectedTxId, long expectedEventCount) {
-        assertFalse("records not generated", consumer.isEmpty());
+        assertFalse(consumer.isEmpty(), "records not generated");
         SourceRecord record = consumer.remove();
         final Struct end = (Struct) record.value();
         assertThat(end.getString("status")).isEqualTo("END");

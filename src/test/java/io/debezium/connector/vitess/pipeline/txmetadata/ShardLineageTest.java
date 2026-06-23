@@ -11,12 +11,12 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.Map;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-public class ShardLineageTest {
+class ShardLineageTest {
 
     @Test
-    public void shouldGetInheritedEpoch_SingleShard_SplitOneShard() {
+    protected void shouldGetInheritedEpoch_SingleShard_SplitOneShard() {
         Long parentEpoch = 1L;
         ShardEpochMap shardEpochMap = new ShardEpochMap(Map.of("0", parentEpoch));
         Long epoch = ShardLineage.getInheritedEpoch("-80", shardEpochMap);
@@ -26,7 +26,7 @@ public class ShardLineageTest {
     }
 
     @Test
-    public void shouldGetInheritedEpoch_IllegalShardRange() {
+    protected void shouldGetInheritedEpoch_IllegalShardRange() {
         Long parentEpoch = 1L;
         ShardEpochMap shardEpochMap = new ShardEpochMap(Map.of("0", parentEpoch));
         assertThatThrownBy(() -> ShardLineage.getInheritedEpoch("80-30", shardEpochMap))
@@ -34,7 +34,7 @@ public class ShardLineageTest {
     }
 
     @Test
-    public void shouldGetInheritedEpoch_MultiShard_SplitOneShard() {
+    protected void shouldGetInheritedEpoch_MultiShard_SplitOneShard() {
         Long parentEpoch = 1L;
         Long parentEpoch2 = 3L;
         ShardEpochMap shardEpochMap = new ShardEpochMap(Map.of("-80", parentEpoch, "80-", parentEpoch2));
@@ -47,7 +47,7 @@ public class ShardLineageTest {
     }
 
     @Test
-    public void shouldGetInheritedEpoch_MultiShard_SplitOneShard_UpperEqualsLowerBound() {
+    protected void shouldGetInheritedEpoch_MultiShard_SplitOneShard_UpperEqualsLowerBound() {
         Long parentEpoch = 3L;
         Long parentEpoch2 = 1L;
         ShardEpochMap shardEpochMap = new ShardEpochMap(Map.of("-80", parentEpoch, "80-", parentEpoch2));
@@ -58,7 +58,7 @@ public class ShardLineageTest {
     }
 
     @Test
-    public void shouldGetInheritedEpoch_TwoToFourShards() {
+    protected void shouldGetInheritedEpoch_TwoToFourShards() {
         Long parentEpoch = 1L;
         Long parentEpoch2 = 3L;
         ShardEpochMap shardEpochMap = new ShardEpochMap(Map.of("-80", parentEpoch, "80-", parentEpoch2));
@@ -69,7 +69,7 @@ public class ShardLineageTest {
     }
 
     @Test
-    public void shouldGetInheritedEpoch_FourShards() {
+    protected void shouldGetInheritedEpoch_FourShards() {
         Long parentEpoch1 = 1L;
         Long parentEpoch2 = 2L;
         Long parentEpoch3 = 3L;
@@ -83,7 +83,7 @@ public class ShardLineageTest {
     }
 
     @Test
-    public void shouldGetInheritedEpoch_OneToTwoShardsHigherHexRange() {
+    protected void shouldGetInheritedEpoch_OneToTwoShardsHigherHexRange() {
         Long parentEpoch1 = 1L;
         ShardEpochMap shardEpochMap = new ShardEpochMap(Map.of("b7-b8", parentEpoch1));
         Long epoch = ShardLineage.getInheritedEpoch("b720-b750", shardEpochMap);
@@ -93,7 +93,7 @@ public class ShardLineageTest {
     }
 
     @Test
-    public void shouldGetInheritedEpoch_OneToTwoShardsMixedCase() {
+    protected void shouldGetInheritedEpoch_OneToTwoShardsMixedCase() {
         Long parentEpoch1 = 4L;
         ShardEpochMap shardEpochMap = new ShardEpochMap(Map.of("B7-B8", parentEpoch1));
         Long epoch = ShardLineage.getInheritedEpoch("b720-b750", shardEpochMap);

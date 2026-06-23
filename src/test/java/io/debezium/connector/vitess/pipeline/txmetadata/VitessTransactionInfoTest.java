@@ -7,18 +7,18 @@ package io.debezium.connector.vitess.pipeline.txmetadata;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-public class VitessTransactionInfoTest {
+class VitessTransactionInfoTest {
 
     @Test
-    public void getTransactionId() {
+    protected void getTransactionId() {
         String expectedId = "vgtid";
         assertThat(new VitessTransactionInfo(expectedId, "shard").getTransactionId()).isEqualTo(expectedId);
     }
 
     @Test
-    public void getShard() {
+    protected void getShard() {
         String expectedShard = "shard";
         assertThat(new VitessTransactionInfo("vgtid", expectedShard).getShard()).isEqualTo(expectedShard);
     }

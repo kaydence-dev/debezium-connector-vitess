@@ -10,7 +10,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.io.UnsupportedEncodingException;
 import java.util.List;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.skyscreamer.jsonassert.JSONAssert;
 
 import com.google.common.primitives.Ints;
@@ -146,7 +146,7 @@ public class TablePrimaryKeysTest {
             TEST_NUMERIC_TABLE_LAST_PK_JSON);
 
     @Test
-    public void shouldCreateTablePKsFromRawTablePKs() {
+    protected void shouldCreateTablePKsFromRawTablePKs() {
         String tableName = "t1";
         Query.QueryResult queryResult = Query.QueryResult.newBuilder()
                 .addFields(Query.Field.newBuilder()
@@ -180,7 +180,7 @@ public class TablePrimaryKeysTest {
     }
 
     @Test
-    public void shouldCreateFromLastPKs() {
+    protected void shouldCreateFromLastPKs() {
         List<TablePrimaryKeys.TableLastPrimaryKey> tableLastPKs = getTestTablePKs();
 
         TablePrimaryKeys tablePrimaryKeys = TablePrimaryKeys.createFromTableLastPrimaryKeys(tableLastPKs);
@@ -190,7 +190,7 @@ public class TablePrimaryKeysTest {
     }
 
     @Test
-    public void testTablePKsFromJson() {
+    protected void testTablePKsFromJson() {
         TablePrimaryKeys tablePrimaryKeys = TablePrimaryKeys.of(TEST_LAST_PKS_JSON);
         JSONAssert.assertEquals(tablePrimaryKeys.toString(), TEST_LAST_PKS_JSON, true);
     }

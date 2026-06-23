@@ -10,14 +10,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.sql.Types;
 import java.util.Arrays;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.vitess.proto.Query;
 
-public class VitessTypeTest {
+class VitessTypeTest {
 
     @Test
-    public void shouldResolveVitessTypeToJdbcType() {
+    protected void shouldResolveVitessTypeToJdbcType() {
         assertThat(VitessType.resolve(asField(Query.Type.INT8)).getJdbcId()).isEqualTo(Types.SMALLINT);
         assertThat(VitessType.resolve(asField(Query.Type.INT16)).getJdbcId()).isEqualTo(Types.SMALLINT);
         assertThat(VitessType.resolve(asField(Query.Type.INT24)).getJdbcId()).isEqualTo(Types.INTEGER);
@@ -47,7 +47,7 @@ public class VitessTypeTest {
     }
 
     @Test
-    public void shouldResolveVitessTypeWhereColumnTypeDiffers() {
+    protected void shouldResolveVitessTypeWhereColumnTypeDiffers() {
         Query.Field varcharCollateBinary = Query.Field.newBuilder().setType(Query.Type.VARBINARY).setColumnType("varchar(32)").build();
         assertThat(VitessType.resolve(varcharCollateBinary).getJdbcId()).isEqualTo(Types.VARCHAR);
         Query.Field charCollateBinary = Query.Field.newBuilder().setType(Query.Type.BINARY).setColumnType("char(9)").build();
@@ -66,7 +66,7 @@ public class VitessTypeTest {
     }
 
     @Test
-    public void shouldResolveEnumToVitessTypeWithIntMappingWhenNotInCopyPhase() {
+    protected void shouldResolveEnumToVitessTypeWithIntMappingWhenNotInCopyPhase() {
         Query.Field enumField = Query.Field.newBuilder()
                 .setType(Query.Type.ENUM)
                 .setColumnType("enum('eu','us','asia')")
@@ -97,7 +97,7 @@ public class VitessTypeTest {
     }
 
     @Test
-    public void shouldResolveEnumToVitessTypeWithStringValueWhenInCopyPhase() {
+    protected void shouldResolveEnumToVitessTypeWithStringValueWhenInCopyPhase() {
         Query.Field enumField = Query.Field.newBuilder()
                 .setType(Query.Type.ENUM)
                 .setColumnType("enum('eu','us','asia')")
@@ -128,7 +128,7 @@ public class VitessTypeTest {
     }
 
     @Test
-    public void shouldResolveSetToVitessTypeIntWhenNotInCopyPhase() {
+    protected void shouldResolveSetToVitessTypeIntWhenNotInCopyPhase() {
         Query.Field setField = Query.Field.newBuilder()
                 .setType(Query.Type.SET)
                 .setColumnType("set('eu','us','asia')")
@@ -159,7 +159,7 @@ public class VitessTypeTest {
     }
 
     @Test
-    public void shouldResolveSetToVitessTypeStringWhenInCopyPhase() {
+    protected void shouldResolveSetToVitessTypeStringWhenInCopyPhase() {
         Query.Field setField = Query.Field.newBuilder()
                 .setType(Query.Type.SET)
                 .setColumnType("set('eu','us','asia')")

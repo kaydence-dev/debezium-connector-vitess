@@ -14,7 +14,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.function.Consumer;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.debezium.config.CommonConnectorConfig;
 import io.debezium.config.Configuration;
@@ -22,10 +22,10 @@ import io.debezium.connector.vitess.pipeline.txmetadata.VitessOrderedTransaction
 import io.debezium.heartbeat.Heartbeat;
 import io.debezium.heartbeat.Heartbeat.ScheduledHeartbeat;
 
-public class VitessConnectorConfigTest {
+class VitessConnectorConfigTest {
 
     @Test
-    public void shouldGetVitessHeartbeatImplWhenIntervalSet() {
+    protected void shouldGetVitessHeartbeatImplWhenIntervalSet() {
         Configuration configuration = TestHelper.defaultConfig().with(
                 Heartbeat.HEARTBEAT_INTERVAL, 1000).build();
 
@@ -40,7 +40,7 @@ public class VitessConnectorConfigTest {
     }
 
     @Test
-    public void shouldGetVitessHeartbeatNoOp() {
+    protected void shouldGetVitessHeartbeatNoOp() {
         Configuration configuration = TestHelper
                 .defaultConfig()
                 .build();
@@ -56,7 +56,7 @@ public class VitessConnectorConfigTest {
     }
 
     @Test
-    public void shouldExcludeEmptyShards() {
+    protected void shouldExcludeEmptyShards() {
         Configuration configuration = TestHelper.defaultConfig().with(
                 VitessConnectorConfig.EXCLUDE_EMPTY_SHARDS, true).build();
         VitessConnectorConfig connectorConfig = new VitessConnectorConfig(configuration);
@@ -64,7 +64,7 @@ public class VitessConnectorConfigTest {
     }
 
     @Test
-    public void shouldGetVitessTaskEpochShardMapConfig() {
+    protected void shouldGetVitessTaskEpochShardMapConfig() {
         Configuration configuration = TestHelper.defaultConfig().with(
                 VitessConnectorConfig.VITESS_TASK_SHARD_EPOCH_MAP_CONFIG, TEST_SHARD_TO_EPOCH.toString()).build();
         VitessConnectorConfig connectorConfig = new VitessConnectorConfig(configuration);
@@ -72,7 +72,7 @@ public class VitessConnectorConfigTest {
     }
 
     @Test
-    public void shouldGetVitessEpochShardMapConfig() {
+    protected void shouldGetVitessEpochShardMapConfig() {
         Configuration configuration = TestHelper.defaultConfig().with(
                 VitessConnectorConfig.SHARD_EPOCH_MAP, TEST_SHARD_TO_EPOCH.toString()).build();
         VitessConnectorConfig connectorConfig = new VitessConnectorConfig(configuration);
@@ -80,14 +80,14 @@ public class VitessConnectorConfigTest {
     }
 
     @Test
-    public void shouldGetVitessEpochShardMapConfigDefault() {
+    protected void shouldGetVitessEpochShardMapConfigDefault() {
         Configuration configuration = TestHelper.defaultConfig().build();
         VitessConnectorConfig connectorConfig = new VitessConnectorConfig(configuration);
         assertThat(connectorConfig.getShardEpochMap()).isEqualTo("");
     }
 
     @Test
-    public void shouldInvalidLoadBalancerPolicyFailValidation() {
+    protected void shouldInvalidLoadBalancerPolicyFailValidation() {
         Configuration configuration = TestHelper.defaultConfig().with(VitessConnectorConfig.GRPC_DEFAULT_LOAD_BALANCING_POLICY, "foo").build();
         VitessConnectorConfig connectorConfig = new VitessConnectorConfig(configuration);
         List<String> inputs = new ArrayList<>();
@@ -99,7 +99,7 @@ public class VitessConnectorConfigTest {
     }
 
     @Test
-    public void shouldRoundRobinLoadBalancerPolicyPassValidation() {
+    protected void shouldRoundRobinLoadBalancerPolicyPassValidation() {
         Configuration configuration = TestHelper.defaultConfig().with(VitessConnectorConfig.GRPC_DEFAULT_LOAD_BALANCING_POLICY, "round_robin").build();
         VitessConnectorConfig connectorConfig = new VitessConnectorConfig(configuration);
         List<String> inputs = new ArrayList<>();
@@ -111,7 +111,7 @@ public class VitessConnectorConfigTest {
     }
 
     @Test
-    public void shouldPickFirstLoadBalancerPolicyPassValidation() {
+    protected void shouldPickFirstLoadBalancerPolicyPassValidation() {
         Configuration configuration = TestHelper.defaultConfig().with(VitessConnectorConfig.GRPC_DEFAULT_LOAD_BALANCING_POLICY, "pick_first").build();
         VitessConnectorConfig connectorConfig = new VitessConnectorConfig(configuration);
         List<String> inputs = new ArrayList<>();
@@ -123,7 +123,7 @@ public class VitessConnectorConfigTest {
     }
 
     @Test
-    public void shouldDefaultLoadBalancerPolicyPassValidation() {
+    protected void shouldDefaultLoadBalancerPolicyPassValidation() {
         Configuration configuration = TestHelper.defaultConfig().build();
         VitessConnectorConfig connectorConfig = new VitessConnectorConfig(configuration);
         List<String> inputs = new ArrayList<>();
@@ -135,7 +135,7 @@ public class VitessConnectorConfigTest {
     }
 
     @Test
-    public void shouldImproperShardEpochMapFailValidation() {
+    protected void shouldImproperShardEpochMapFailValidation() {
         Configuration configuration = TestHelper.defaultConfig().with(VitessConnectorConfig.SHARD_EPOCH_MAP, "foo").build();
         VitessConnectorConfig connectorConfig = new VitessConnectorConfig(configuration);
         List<String> inputs = new ArrayList<>();
@@ -147,14 +147,14 @@ public class VitessConnectorConfigTest {
     }
 
     @Test
-    public void shouldEnableInheritEpoch() {
+    protected void shouldEnableInheritEpoch() {
         Configuration configuration = TestHelper.defaultConfig().with(VitessConnectorConfig.INHERIT_EPOCH, true).build();
         VitessConnectorConfig connectorConfig = new VitessConnectorConfig(configuration);
         assertThat(connectorConfig.getInheritEpoch()).isTrue();
     }
 
     @Test
-    public void shouldValidateInheritEpochWithoutOrderedTransactionMetadata() {
+    protected void shouldValidateInheritEpochWithoutOrderedTransactionMetadata() {
         Configuration configuration = TestHelper.defaultConfig().with(VitessConnectorConfig.INHERIT_EPOCH, true).build();
         VitessConnectorConfig connectorConfig = new VitessConnectorConfig(configuration);
         List<String> inputs = new ArrayList<>();
@@ -166,7 +166,7 @@ public class VitessConnectorConfigTest {
     }
 
     @Test
-    public void shouldValidateInheritEpochWithOrderedTransactionMetadata() {
+    protected void shouldValidateInheritEpochWithOrderedTransactionMetadata() {
         Configuration configuration = TestHelper.defaultConfig()
                 .with(VitessConnectorConfig.INHERIT_EPOCH, true)
                 .with(CommonConnectorConfig.TRANSACTION_METADATA_FACTORY, VitessOrderedTransactionMetadataFactory.class)
@@ -181,7 +181,7 @@ public class VitessConnectorConfigTest {
     }
 
     @Test
-    public void shouldEnableStreamKeyspaceHeartbeatsConfig() {
+    protected void shouldEnableStreamKeyspaceHeartbeatsConfig() {
         Configuration configuration = TestHelper.defaultConfig()
                 .with(VitessConnectorConfig.STREAM_KEYSPACE_HEARTBEATS, true)
                 .build();
@@ -190,7 +190,7 @@ public class VitessConnectorConfigTest {
     }
 
     @Test
-    public void shouldEnableExcludeKeyspaceFromTableNameConfig() {
+    protected void shouldEnableExcludeKeyspaceFromTableNameConfig() {
         Configuration configuration = TestHelper.defaultConfig()
                 .with(VitessConnectorConfig.EXCLUDE_KEYSPACE_FROM_TABLE_NAME, true)
                 .build();
@@ -199,7 +199,7 @@ public class VitessConnectorConfigTest {
     }
 
     @Test
-    public void shouldExcludeKeyspaceFromTableNameConfigDefaultToFalse() {
+    protected void shouldExcludeKeyspaceFromTableNameConfigDefaultToFalse() {
         Configuration configuration = TestHelper.defaultConfig()
                 .build();
         VitessConnectorConfig connectorConfig = new VitessConnectorConfig(configuration);
@@ -207,14 +207,14 @@ public class VitessConnectorConfigTest {
     }
 
     @Test
-    public void shouldDefaultDisableStreamKeyspaceHeartbeatsConfig() {
+    protected void shouldDefaultDisableStreamKeyspaceHeartbeatsConfig() {
         Configuration configuration = TestHelper.defaultConfig().build();
         VitessConnectorConfig connectorConfig = new VitessConnectorConfig(configuration);
         assertThat(connectorConfig.getStreamKeyspaceHeartbeats()).isFalse();
     }
 
     @Test
-    public void shouldFilterTablesToCopyWithSingleRegexPattern() {
+    protected void shouldFilterTablesToCopyWithSingleRegexPattern() {
         Configuration configuration = TestHelper.defaultConfig()
                 .with(CommonConnectorConfig.SNAPSHOT_MODE_TABLES, TestHelper.TEST_UNSHARDED_KEYSPACE + ".numeric_.*")
                 .build();
@@ -225,7 +225,7 @@ public class VitessConnectorConfigTest {
     }
 
     @Test
-    public void shouldFilterTablesToCopyWithMultipleRegexPatterns() {
+    protected void shouldFilterTablesToCopyWithMultipleRegexPatterns() {
         Configuration configuration = TestHelper.defaultConfig()
                 .with(CommonConnectorConfig.SNAPSHOT_MODE_TABLES, TestHelper.TEST_UNSHARDED_KEYSPACE + ".numeric_.*," + TestHelper.TEST_UNSHARDED_KEYSPACE + ".string_.*")
                 .build();
@@ -236,7 +236,7 @@ public class VitessConnectorConfigTest {
     }
 
     @Test
-    public void shouldReturnEmptyListWhenSnapshotModeTablesNotSet() {
+    protected void shouldReturnEmptyListWhenSnapshotModeTablesNotSet() {
         Configuration configuration = TestHelper.defaultConfig().build();
         VitessConnectorConfig connectorConfig = new VitessConnectorConfig(configuration);
         List<String> allTables = Arrays.asList("numeric_table", "string_table");
@@ -245,7 +245,7 @@ public class VitessConnectorConfigTest {
     }
 
     @Test
-    public void shouldReturnEmptyListWhenSnapshotModeTablesIsEmptyString() {
+    protected void shouldReturnEmptyListWhenSnapshotModeTablesIsEmptyString() {
         Configuration configuration = TestHelper.defaultConfig()
                 .with(CommonConnectorConfig.SNAPSHOT_MODE_TABLES, "")
                 .build();
@@ -256,7 +256,7 @@ public class VitessConnectorConfigTest {
     }
 
     @Test
-    public void shouldFilterTablesToCopyWithExactTableName() {
+    protected void shouldFilterTablesToCopyWithExactTableName() {
         Configuration configuration = TestHelper.defaultConfig()
                 .with(CommonConnectorConfig.SNAPSHOT_MODE_TABLES, TestHelper.TEST_UNSHARDED_KEYSPACE + ".numeric_table")
                 .build();

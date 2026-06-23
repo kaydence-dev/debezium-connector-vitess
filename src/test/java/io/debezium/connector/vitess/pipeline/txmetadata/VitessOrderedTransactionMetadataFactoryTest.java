@@ -8,7 +8,7 @@ package io.debezium.connector.vitess.pipeline.txmetadata;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.debezium.config.Configuration;
 import io.debezium.connector.vitess.TestHelper;
@@ -16,17 +16,17 @@ import io.debezium.connector.vitess.VgtidTest;
 import io.debezium.connector.vitess.VitessConnectorConfig;
 import io.debezium.pipeline.txmetadata.TransactionContext;
 
-public class VitessOrderedTransactionMetadataFactoryTest {
+class VitessOrderedTransactionMetadataFactoryTest {
 
     @Test
-    public void shouldGetDefaultTransactionContext() {
+    protected void shouldGetDefaultTransactionContext() {
         Configuration config = TestHelper.defaultConfig().build();
         TransactionContext context = new VitessOrderedTransactionMetadataFactory(config).getTransactionContext();
         assertThat(context).isInstanceOf(VitessOrderedTransactionContext.class);
     }
 
     @Test
-    public void shouldGetTransactionContextWithShardEpochMapFromConfig() {
+    protected void shouldGetTransactionContextWithShardEpochMapFromConfig() {
         Configuration config = Configuration.create()
                 .with(VitessConnectorConfig.VITESS_TASK_SHARD_EPOCH_MAP_CONFIG, TestHelper.TEST_SHARD_TO_EPOCH)
                 .with(VitessConnectorConfig.OFFSET_STORAGE_PER_TASK, "true")
@@ -39,6 +39,6 @@ public class VitessOrderedTransactionMetadataFactoryTest {
     }
 
     @Test
-    public void getTransactionStructMaker() {
+    protected void getTransactionStructMaker() {
     }
 }

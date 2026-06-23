@@ -8,7 +8,7 @@ package io.debezium.connector.vitess.connection;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.debezium.connector.vitess.TestHelper;
 import io.debezium.connector.vitess.VitessDatabaseSchema;
@@ -18,13 +18,13 @@ import io.debezium.schema.SchemaChangeEvent;
 /**
  * @author Thomas Thornton
  */
-public class DdlMetadataExtractorTest {
+class DdlMetadataExtractorTest {
 
     private static String expectedTableName = VitessDatabaseSchema.buildTableId(
             TestHelper.TEST_SHARD, TestHelper.TEST_UNSHARDED_KEYSPACE, TestHelper.TEST_TABLE).toDoubleQuotedString();
 
     @Test
-    public void shouldGetAlterType() {
+    protected void shouldGetAlterType() {
         DdlMessage ddlMessage = new DdlMessage(null, null,
                 String.format("ALTER TABLE %s ADD COLUMN bar", TestHelper.TEST_TABLE),
                 TestHelper.TEST_UNSHARDED_KEYSPACE, TestHelper.TEST_SHARD);
@@ -34,7 +34,7 @@ public class DdlMetadataExtractorTest {
     }
 
     @Test
-    public void shouldGetCreateType() {
+    protected void shouldGetCreateType() {
         DdlMessage ddlMessage = new DdlMessage(null, null,
                 String.format("CREATE    TABLE %s", TestHelper.TEST_TABLE),
                 TestHelper.TEST_UNSHARDED_KEYSPACE, TestHelper.TEST_SHARD);
@@ -44,7 +44,7 @@ public class DdlMetadataExtractorTest {
     }
 
     @Test
-    public void shouldGetTruncateType() {
+    protected void shouldGetTruncateType() {
         DdlMessage ddlMessage = new DdlMessage(null, null,
                 String.format("TRUNCATE    TABLE %s", TestHelper.TEST_TABLE),
                 TestHelper.TEST_UNSHARDED_KEYSPACE, TestHelper.TEST_SHARD);
@@ -54,7 +54,7 @@ public class DdlMetadataExtractorTest {
     }
 
     @Test
-    public void shouldGetTable() {
+    protected void shouldGetTable() {
         DdlMessage ddlMessage = new DdlMessage(null, null,
                 String.format("TRUNCATE    TABLE %s", TestHelper.TEST_TABLE),
                 TestHelper.TEST_UNSHARDED_KEYSPACE, TestHelper.TEST_SHARD);
@@ -63,7 +63,7 @@ public class DdlMetadataExtractorTest {
     }
 
     @Test
-    public void shouldGetDropType() {
+    protected void shouldGetDropType() {
         DdlMessage ddlMessage = new DdlMessage(null, null,
                 String.format("DROP TABLE %s", TestHelper.TEST_TABLE),
                 TestHelper.TEST_UNSHARDED_KEYSPACE, TestHelper.TEST_SHARD);
@@ -73,7 +73,7 @@ public class DdlMetadataExtractorTest {
     }
 
     @Test
-    public void shouldGetRenameType() {
+    protected void shouldGetRenameType() {
         DdlMessage ddlMessage = new DdlMessage(null, null,
                 String.format("RENAME TABLE %s TO %s_suffix", TestHelper.TEST_TABLE, TestHelper.TEST_TABLE),
                 TestHelper.TEST_UNSHARDED_KEYSPACE, TestHelper.TEST_SHARD);
@@ -83,7 +83,7 @@ public class DdlMetadataExtractorTest {
     }
 
     @Test
-    public void shouldParseStatementWithComments() {
+    protected void shouldParseStatementWithComments() {
         DdlMessage ddlMessage = new DdlMessage(null, null,
                 String.format("rename /* gh-ost */ table `keyspace`.`%s` to `keyspace`.`_table1_del`, `keyspace`.`_table_gho` to `keyspace`.`table`",
                         TestHelper.TEST_TABLE),
@@ -94,7 +94,7 @@ public class DdlMetadataExtractorTest {
     }
 
     @Test
-    public void shouldParseStatementWithSingleLineComment() {
+    protected void shouldParseStatementWithSingleLineComment() {
         DdlMessage ddlMessage = new DdlMessage(null, null,
                 String.format("create \n # gh-ost \n table `keyspace`.`%s`;", TestHelper.TEST_TABLE),
                 TestHelper.TEST_UNSHARDED_KEYSPACE, TestHelper.TEST_SHARD);
@@ -104,7 +104,7 @@ public class DdlMetadataExtractorTest {
     }
 
     @Test
-    public void shouldGracefullyHandleUnparseableStatement() {
+    protected void shouldGracefullyHandleUnparseableStatement() {
         DdlMessage ddlMessage = new DdlMessage(null, null, "UNPARSEABLE command to a table",
                 TestHelper.TEST_UNSHARDED_KEYSPACE, TestHelper.TEST_SHARD);
         DdlMetadataExtractor extractor = new DdlMetadataExtractor(ddlMessage);

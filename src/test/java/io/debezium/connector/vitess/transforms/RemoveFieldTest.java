@@ -18,19 +18,19 @@ import org.apache.kafka.connect.data.Schema;
 import org.apache.kafka.connect.data.SchemaBuilder;
 import org.apache.kafka.connect.data.Struct;
 import org.apache.kafka.connect.source.SourceRecord;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.debezium.data.Envelope;
 import io.debezium.pipeline.txmetadata.TransactionStructMaker;
 import io.debezium.schema.SchemaFactory;
 
-public class RemoveFieldTest {
+class RemoveFieldTest {
 
     private static final String TRANSACTION_BLOCK_SCHEMA_NAME = "event.block";
     public static final int TRANSACTION_BLOCK_SCHEMA_VERSION = 1;
 
     @Test
-    public void shouldExcludeTxIdWhenEnabled() {
+    protected void shouldExcludeTxIdWhenEnabled() {
         RemoveField<SourceRecord> removeFields = new RemoveField();
         Map<String, ?> config = Map.of(RemoveField.FIELD_NAMES_FIELD.name(), "transaction.id");
         removeFields.configure(config);
@@ -65,7 +65,7 @@ public class RemoveFieldTest {
     }
 
     @Test
-    public void shouldExcludeTotalOrderWhenEnabled() {
+    protected void shouldExcludeTotalOrderWhenEnabled() {
         RemoveField<SourceRecord> removeFields = new RemoveField();
         Map<String, ?> config = Map.of(RemoveField.FIELD_NAMES_FIELD.name(), "transaction.total_order");
         removeFields.configure(config);
@@ -100,7 +100,7 @@ public class RemoveFieldTest {
     }
 
     @Test
-    public void shouldExcludeDataCollectionOrderWhenEnabled() {
+    protected void shouldExcludeDataCollectionOrderWhenEnabled() {
 
         RemoveField<SourceRecord> removeFields = new RemoveField();
         Map<String, ?> config = Map.of(RemoveField.FIELD_NAMES_FIELD.name(), "transaction.data_collection_order");
@@ -136,7 +136,7 @@ public class RemoveFieldTest {
     }
 
     @Test
-    public void shouldValidateConfigImproperFormat() {
+    protected void shouldValidateConfigImproperFormat() {
         RemoveField<SourceRecord> exclude = new RemoveField();
         Map<String, ?> config = Map.of(RemoveField.FIELD_NAMES_FIELD.name(), ".invalid_option");
         assertThatThrownBy(() -> {
@@ -149,7 +149,7 @@ public class RemoveFieldTest {
     }
 
     @Test
-    public void shouldValidateConfigNoFieldNames() {
+    protected void shouldValidateConfigNoFieldNames() {
         RemoveField<SourceRecord> exclude = new RemoveField();
         Map<String, ?> config = Map.of(RemoveField.FIELD_NAMES_FIELD.name(), "");
         assertThatThrownBy(() -> {
@@ -158,7 +158,7 @@ public class RemoveFieldTest {
     }
 
     @Test
-    public void shouldValidateConfigNullFieldNames() {
+    protected void shouldValidateConfigNullFieldNames() {
         RemoveField<SourceRecord> exclude = new RemoveField();
         Map<String, String> config = new HashMap<>();
         config.put(RemoveField.FIELD_NAMES_FIELD.name(), null);
@@ -168,7 +168,7 @@ public class RemoveFieldTest {
     }
 
     @Test
-    public void shouldValidateConfigMultipleFieldNames() {
+    protected void shouldValidateConfigMultipleFieldNames() {
         RemoveField<SourceRecord> removeField = new RemoveField();
         Map<String, ?> config = Map.of(RemoveField.FIELD_NAMES_FIELD.name(), "foo.bar,foo1");
         removeField.configure(config);

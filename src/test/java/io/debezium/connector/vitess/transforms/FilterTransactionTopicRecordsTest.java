@@ -13,15 +13,15 @@ import java.util.Collections;
 import org.apache.kafka.connect.data.Schema;
 import org.apache.kafka.connect.data.Struct;
 import org.apache.kafka.connect.source.SourceRecord;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.debezium.schema.SchemaFactory;
 import io.debezium.schema.SchemaNameAdjuster;
 
-public class FilterTransactionTopicRecordsTest {
+class FilterTransactionTopicRecordsTest {
 
     @Test
-    public void shouldExcludeTransactionTopicMessageWhenEnabled() {
+    protected void shouldExcludeTransactionTopicMessageWhenEnabled() {
         Schema keySchema = SchemaFactory.get().transactionKeySchema(SchemaNameAdjuster.NO_OP);
         Struct keyStruct = new Struct(keySchema);
         Schema valueSchema = SchemaFactory.get().transactionValueSchema(SchemaNameAdjuster.NO_OP);
@@ -43,7 +43,7 @@ public class FilterTransactionTopicRecordsTest {
     }
 
     @Test
-    public void shouldNotExcludeNonTransactionTopicMessages() {
+    protected void shouldNotExcludeNonTransactionTopicMessages() {
         FilterTransactionTopicRecords<SourceRecord> exclude = new FilterTransactionTopicRecords<>();
         exclude.configure(Collections.emptyMap());
         SourceRecord resultRecord = exclude.apply(TransformsTestHelper.sourceRecord());

@@ -13,7 +13,7 @@ import java.util.Map;
 import org.apache.kafka.connect.data.Schema;
 import org.apache.kafka.connect.data.Struct;
 import org.apache.kafka.connect.source.SourceRecord;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.debezium.data.Envelope;
 import io.debezium.schema.SchemaFactory;
@@ -21,13 +21,13 @@ import io.debezium.schema.SchemaFactory;
 /**
  * @author Thomas Thornton
  */
-public class ReplaceFieldValueTest {
+class ReplaceFieldValueTest {
 
     private static final String TRANSACTION_BLOCK_SCHEMA_NAME = "event.block";
     public static final int TRANSACTION_BLOCK_SCHEMA_VERSION = 1;
 
     @Test
-    public void shouldReplaceTxIdWhenEnabled() {
+    protected void shouldReplaceTxIdWhenEnabled() {
         ReplaceFieldValue<SourceRecord> replaceFields = new ReplaceFieldValue<SourceRecord>();
         Map<String, ?> config = Map.of(ReplaceFieldValue.FIELD_NAMES_FIELD.name(), "transaction.id");
         replaceFields.configure(config);
@@ -58,7 +58,7 @@ public class ReplaceFieldValueTest {
     }
 
     @Test
-    public void shouldReplaceTxIdWhenEnabledWithCustomValue() {
+    protected void shouldReplaceTxIdWhenEnabledWithCustomValue() {
         ReplaceFieldValue<SourceRecord> replaceFields = new ReplaceFieldValue<SourceRecord>();
         String customValue = "<redacted>";
         Map<String, ?> config = Map.of(ReplaceFieldValue.FIELD_NAMES_FIELD.name(), "transaction.id",
@@ -91,7 +91,7 @@ public class ReplaceFieldValueTest {
     }
 
     @Test
-    public void shouldNotModifyRecordWithMissingFields() {
+    protected void shouldNotModifyRecordWithMissingFields() {
         ReplaceFieldValue<SourceRecord> replaceFields = new ReplaceFieldValue<SourceRecord>();
         Map<String, ?> config = Map.of(ReplaceFieldValue.FIELD_NAMES_FIELD.name(), "transaction.id");
         replaceFields.configure(config);
@@ -107,7 +107,7 @@ public class ReplaceFieldValueTest {
     }
 
     @Test
-    public void shouldNotModifyRecordAlternateStructure() {
+    protected void shouldNotModifyRecordAlternateStructure() {
         ReplaceFieldValue<SourceRecord> replaceFields = new ReplaceFieldValue<SourceRecord>();
         Map<String, ?> config = Map.of(ReplaceFieldValue.FIELD_NAMES_FIELD.name(), "transaction.id");
         replaceFields.configure(config);

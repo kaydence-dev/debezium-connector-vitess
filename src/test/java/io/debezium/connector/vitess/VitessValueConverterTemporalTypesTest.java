@@ -16,12 +16,11 @@ import java.util.List;
 import org.apache.kafka.connect.data.Field;
 import org.apache.kafka.connect.data.Schema;
 import org.apache.kafka.connect.data.SchemaBuilder;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import io.debezium.connector.vitess.connection.VStreamOutputMessageDecoder;
 import io.debezium.jdbc.TemporalPrecisionMode;
-import io.debezium.openlineage.DebeziumOpenLineageEmitter;
 import io.debezium.relational.Column;
 import io.debezium.relational.CustomConverterRegistry;
 import io.debezium.relational.Table;
@@ -33,7 +32,7 @@ import io.debezium.spi.topic.TopicNamingStrategy;
 /**
  * @author Thomas Thornton
  */
-public class VitessValueConverterTemporalTypesTest {
+class VitessValueConverterTemporalTypesTest {
     /*
      * Copyright Debezium Authors.
      *
@@ -43,10 +42,8 @@ public class VitessValueConverterTemporalTypesTest {
     private VitessValueConverter converter;
     private VStreamOutputMessageDecoder decoder;
 
-    @Before
-    public void before() {
-
-        DebeziumOpenLineageEmitter.init(TestHelper.defaultConfig().build().asMap(), "test_server");
+    @BeforeEach
+    protected void before() {
 
         VitessConnectorConfig config = new VitessConnectorConfig(
                 TestHelper.defaultConfig().with(
@@ -62,12 +59,13 @@ public class VitessValueConverterTemporalTypesTest {
         schema = new VitessDatabaseSchema(
                 config,
                 SchemaNameAdjuster.create(),
-                (TopicNamingStrategy) DefaultTopicNamingStrategy.create(config), new CustomConverterRegistry(Collections.emptyList()));
+                (TopicNamingStrategy) DefaultTopicNamingStrategy.create(config), new CustomConverterRegistry(Collections.emptyList()),
+                new VitessTaskContext(config.getConfig(), config));
         decoder = new VStreamOutputMessageDecoder(schema);
     }
 
     @Test
-    public void shouldGetStringSchemaBuilderForTemporalTypesWithIsoStringTimePrecisionMode() throws InterruptedException {
+    protected void shouldGetStringSchemaBuilderForTemporalTypesWithIsoStringTimePrecisionMode() throws InterruptedException {
         decoder.processMessage(temporalFieldEvent(), null, null, false);
         Table table = schema.tableFor(TestHelper.defaultTableId());
 
@@ -79,7 +77,7 @@ public class VitessValueConverterTemporalTypesTest {
     }
 
     @Test
-    public void shouldConvertDatetimeToString() throws InterruptedException {
+    protected void shouldConvertDatetimeToString() throws InterruptedException {
         decoder.processMessage(temporalFieldEvent(), null, null, false);
         Table table = schema.tableFor(TestHelper.defaultTableId());
 
@@ -94,7 +92,7 @@ public class VitessValueConverterTemporalTypesTest {
     }
 
     @Test
-    public void shouldConvertTimeToString() throws InterruptedException {
+    protected void shouldConvertTimeToString() throws InterruptedException {
         decoder.processMessage(temporalFieldEvent(), null, null, false);
         Table table = schema.tableFor(TestHelper.defaultTableId());
 

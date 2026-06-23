@@ -16,8 +16,8 @@ import java.time.Instant;
 
 import org.apache.kafka.connect.data.Schema;
 import org.apache.kafka.connect.data.Struct;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import io.debezium.config.CommonConnectorConfig;
 import io.debezium.config.Configuration;
@@ -27,12 +27,12 @@ import io.debezium.relational.TableId;
 import io.debezium.util.Clock;
 import io.debezium.util.Collect;
 
-public class VitessEventMetadataProviderTest {
+class VitessEventMetadataProviderTest {
 
     private SourceInfo source;
 
-    @Before
-    public void beforeEach() {
+    @BeforeEach
+    protected void beforeEach() {
         final VitessConnectorConfig connectorConfig = new VitessConnectorConfig(
                 Configuration.create()
                         .with(CommonConnectorConfig.TOPIC_PREFIX, "server_foo")
@@ -54,7 +54,7 @@ public class VitessEventMetadataProviderTest {
     }
 
     @Test
-    public void getTransactionInfo() {
+    protected void getTransactionInfo() {
         VitessSourceInfoStructMaker maker = new VitessSourceInfoStructMaker();
         maker.init("foo", "bar", new VitessConnectorConfig(TestHelper.defaultConfig().build()));
         Schema sourceSchema = maker.schema();

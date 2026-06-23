@@ -9,12 +9,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Map;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.debezium.connector.common.AbstractPartitionTest;
 import io.debezium.util.Collect;
 
-public class VitessPartitionTest extends AbstractPartitionTest<VitessPartition> {
+class VitessPartitionTest extends AbstractPartitionTest<VitessPartition> {
 
     @Override
     protected VitessPartition createPartition1() {
@@ -27,7 +27,7 @@ public class VitessPartitionTest extends AbstractPartitionTest<VitessPartition> 
     }
 
     @Test
-    public void testTaskKeyInPartition() {
+    protected void testTaskKeyInPartition() {
         VitessPartition par1 = new VitessPartition("server1", "task1");
         VitessPartition par2 = new VitessPartition("server1", "task2");
         VitessPartition par3 = new VitessPartition("server1", null);

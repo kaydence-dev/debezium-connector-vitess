@@ -12,15 +12,15 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.util.Properties;
 
 import org.apache.kafka.connect.errors.ConnectException;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.debezium.relational.TableId;
 import io.debezium.spi.topic.TopicNamingStrategy;
 
-public class TableTopicNamingStrategyTest {
+class TableTopicNamingStrategyTest {
 
     @Test
-    public void shouldGetTopicNameWithoutShard() {
+    protected void shouldGetTopicNameWithoutShard() {
         TableId tableId = new TableId("shard", "keyspace", "table");
         final Properties props = new Properties();
         props.put("topic.delimiter", ".");
@@ -31,7 +31,7 @@ public class TableTopicNamingStrategyTest {
     }
 
     @Test
-    public void shouldGetOverrideDataChangeTopic() {
+    protected void shouldGetOverrideDataChangeTopic() {
         TableId tableId = new TableId("shard", "keyspace", "table");
         final Properties props = new Properties();
         props.put("topic.delimiter", ".");
@@ -43,7 +43,7 @@ public class TableTopicNamingStrategyTest {
     }
 
     @Test
-    public void shouldGetOverrideDataChangeTopicForHeartbeatTable() {
+    protected void shouldGetOverrideDataChangeTopicForHeartbeatTable() {
         TableId tableId = new TableId("shard", "keyspace", "heartbeat");
         final Properties props = new Properties();
         props.put("topic.delimiter", ".");
@@ -56,7 +56,7 @@ public class TableTopicNamingStrategyTest {
     }
 
     @Test
-    public void shouldUseTopicPrefixIfOverrideIsNotSpecified() {
+    protected void shouldUseTopicPrefixIfOverrideIsNotSpecified() {
         TableId tableId = new TableId("shard", "keyspace", "table");
         final Properties props = new Properties();
         props.put("topic.delimiter", ".");
@@ -67,7 +67,7 @@ public class TableTopicNamingStrategyTest {
     }
 
     @Test
-    public void shouldGetOverrideSchemaChangeTopic() {
+    protected void shouldGetOverrideSchemaChangeTopic() {
         final Properties props = new Properties();
         props.put("topic.prefix", "prefix");
         props.put(TableTopicNamingStrategy.OVERRIDE_SCHEMA_CHANGE_TOPIC.name(), "override-prefix");
@@ -77,7 +77,7 @@ public class TableTopicNamingStrategyTest {
     }
 
     @Test
-    public void shouldUseTopicPrefixIfOverrideSchemaIsNotSpecified() {
+    protected void shouldUseTopicPrefixIfOverrideSchemaIsNotSpecified() {
         final Properties props = new Properties();
         props.put("topic.prefix", "prefix");
         TopicNamingStrategy strategy = new TableTopicNamingStrategy(props);
@@ -86,7 +86,7 @@ public class TableTopicNamingStrategyTest {
     }
 
     @Test
-    public void shouldUseValidationsOfParentClass() {
+    protected void shouldUseValidationsOfParentClass() {
         final Properties props = new Properties();
         props.put("topic.prefix", "invalid?.topic.name");
         assertThatThrownBy(() -> {
@@ -95,7 +95,7 @@ public class TableTopicNamingStrategyTest {
     }
 
     @Test
-    public void shouldThrowExceptionForInvalidOverrideDataChangeTopic() {
+    protected void shouldThrowExceptionForInvalidOverrideDataChangeTopic() {
         final Properties props = new Properties();
         props.put("topic.prefix", "dev.database");
         props.put(TableTopicNamingStrategy.OVERRIDE_DATA_CHANGE_TOPIC_PREFIX.name(), "invalid?.topic.name");
@@ -105,7 +105,7 @@ public class TableTopicNamingStrategyTest {
     }
 
     @Test
-    public void shouldBlankOverrideTopicPrefixFailValidation() {
+    protected void shouldBlankOverrideTopicPrefixFailValidation() {
         final Properties props = new Properties();
         props.put("topic.prefix", "dev.database");
         props.put(TableTopicNamingStrategy.OVERRIDE_DATA_CHANGE_TOPIC_PREFIX.name(), "");
@@ -115,7 +115,7 @@ public class TableTopicNamingStrategyTest {
     }
 
     @Test
-    public void shouldThrowExceptionForInvalidOverrideSchemaChangeTopic() {
+    protected void shouldThrowExceptionForInvalidOverrideSchemaChangeTopic() {
         final Properties props = new Properties();
         props.put("topic.prefix", "dev.database");
         props.put(TableTopicNamingStrategy.OVERRIDE_SCHEMA_CHANGE_TOPIC.name(), "invalid?.topic.name");
@@ -125,7 +125,7 @@ public class TableTopicNamingStrategyTest {
     }
 
     @Test
-    public void shouldBlankOverrideSchemaTopicPrefixFailValidation() {
+    protected void shouldBlankOverrideSchemaTopicPrefixFailValidation() {
         final Properties props = new Properties();
         props.put("topic.prefix", "dev.database");
         props.put(TableTopicNamingStrategy.OVERRIDE_SCHEMA_CHANGE_TOPIC.name(), "");

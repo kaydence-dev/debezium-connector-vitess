@@ -11,7 +11,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 
 import org.apache.kafka.connect.data.Struct;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.debezium.config.Configuration;
 import io.debezium.connector.vitess.TestHelper;
@@ -23,10 +23,10 @@ import io.debezium.connector.vitess.VitessSchemaFactory;
 import io.debezium.pipeline.spi.OffsetContext;
 import io.debezium.pipeline.txmetadata.TransactionContext;
 
-public class VitessOrderedTransactionStructMakerTest {
+class VitessOrderedTransactionStructMakerTest {
 
     @Test
-    public void prepareTxStruct() {
+    protected void prepareTxStruct() {
         VitessConnectorConfig config = new VitessConnectorConfig(TestHelper.defaultConfig().build());
         VitessOrderedTransactionStructMaker maker = new VitessOrderedTransactionStructMaker(Configuration.empty());
         TransactionContext transactionContext = VitessOrderedTransactionContext.initialize(config);
@@ -38,7 +38,7 @@ public class VitessOrderedTransactionStructMakerTest {
     }
 
     @Test
-    public void getTransactionBlockSchema() {
+    protected void getTransactionBlockSchema() {
         VitessOrderedTransactionStructMaker maker = new VitessOrderedTransactionStructMaker(Configuration.empty());
         assertThat(maker.getTransactionBlockSchema()).isEqualTo(VitessSchemaFactory.get().getOrderedTransactionBlockSchema());
     }

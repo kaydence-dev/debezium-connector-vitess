@@ -17,7 +17,7 @@ import java.util.Map;
 
 import org.apache.kafka.connect.data.Schema;
 import org.apache.kafka.connect.data.SchemaBuilder;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.debezium.config.Configuration;
 import io.debezium.connector.vitess.SourceInfo;
@@ -25,17 +25,17 @@ import io.debezium.connector.vitess.TestHelper;
 import io.debezium.connector.vitess.VgtidTest;
 import io.debezium.connector.vitess.VitessConnectorConfig;
 
-public class VitessOrderedTransactionContextTest {
+class VitessOrderedTransactionContextTest {
 
     private static final Schema sourceStructSchema = SchemaBuilder.struct().field(SourceInfo.VGTID_KEY, Schema.STRING_SCHEMA);
 
     @Test
-    public void shouldInit() {
+    protected void shouldInit() {
         new VitessOrderedTransactionContext();
     }
 
     @Test
-    public void shouldLoad() {
+    protected void shouldLoad() {
         String expectedId = VgtidTest.VGTID_JSON;
         Map offsets = Map.of(
                 VitessOrderedTransactionContext.OFFSET_TRANSACTION_EPOCH, TEST_SHARD_TO_EPOCH.toString(),
@@ -48,7 +48,7 @@ public class VitessOrderedTransactionContextTest {
     }
 
     @Test
-    public void shouldLoadWithNull() {
+    protected void shouldLoadWithNull() {
         String expectedId = null;
         Long expectedEpoch = 0L;
         Map offsets = Collections.emptyMap();
@@ -59,7 +59,7 @@ public class VitessOrderedTransactionContextTest {
     }
 
     @Test
-    public void shouldUpdateEpoch() {
+    protected void shouldUpdateEpoch() {
         String expectedTxId = "[{\"keyspace\": \"foo\", \"gtid\": \"host1:1-3,host2:3-4\", \"shard\": \"-80\"}]";
         VitessConnectorConfig config = new VitessConnectorConfig(TestHelper.defaultConfig(true,
                 false,
@@ -93,7 +93,7 @@ public class VitessOrderedTransactionContextTest {
     }
 
     @Test
-    public void shouldInheritEpoch() {
+    protected void shouldInheritEpoch() {
         String expectedTxId = "[{\"keyspace\": \"foo\", \"gtid\": \"host1:1-3,host2:3-4\", \"shard\": \"0\"}]";
         VitessConnectorConfig config = new VitessConnectorConfig(TestHelper.defaultConfig(true,
                 false,
@@ -130,7 +130,7 @@ public class VitessOrderedTransactionContextTest {
     }
 
     @Test
-    public void shouldUpdateRank() {
+    protected void shouldUpdateRank() {
         VitessOrderedTransactionContext metadata = VitessOrderedTransactionContext.initialize(
                 new VitessConnectorConfig(TestHelper.defaultConfig().build()));
 
@@ -148,7 +148,7 @@ public class VitessOrderedTransactionContextTest {
     }
 
     @Test
-    public void shouldStoreOffsets() {
+    protected void shouldStoreOffsets() {
         String expectedTxId = "[{\"keyspace\": \"foo\", \"gtid\": \"host1:1-3,host2:3-4\", \"shard\": \"-80\"}]";
         VitessConnectorConfig config = new VitessConnectorConfig(TestHelper.defaultConfig(true,
                 false,

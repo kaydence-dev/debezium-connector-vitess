@@ -13,8 +13,8 @@ import java.time.Instant;
 import java.util.Collections;
 import java.util.List;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -25,8 +25,8 @@ import io.debezium.connector.vitess.Vgtid;
 import io.debezium.connector.vitess.VgtidTest;
 import io.debezium.connector.vitess.VitessConnectorConfig;
 import io.debezium.connector.vitess.VitessDatabaseSchema;
+import io.debezium.connector.vitess.VitessTaskContext;
 import io.debezium.doc.FixFor;
-import io.debezium.openlineage.DebeziumOpenLineageEmitter;
 import io.debezium.relational.CustomConverterRegistry;
 import io.debezium.relational.Table;
 import io.debezium.relational.TableId;
@@ -37,29 +37,29 @@ import io.vitess.proto.Query;
 
 import binlogdata.Binlogdata;
 
-public class VStreamOutputMessageDecoderTest {
+class VStreamOutputMessageDecoderTest {
     private static final Logger LOGGER = LoggerFactory.getLogger(VStreamOutputMessageDecoderTest.class);
 
     private VitessConnectorConfig connectorConfig;
     private VitessDatabaseSchema schema;
     private VStreamOutputMessageDecoder decoder;
 
-    @Before
-    public void before() {
+    @BeforeEach
+    protected void before() {
 
         Configuration configuration = TestHelper.defaultConfig().build();
         connectorConfig = new VitessConnectorConfig(configuration);
-        DebeziumOpenLineageEmitter.init(configuration.asMap(), "test_server");
 
         schema = new VitessDatabaseSchema(
                 connectorConfig,
                 SchemaNameAdjuster.create(),
-                (TopicNamingStrategy) DefaultTopicNamingStrategy.create(connectorConfig), new CustomConverterRegistry(Collections.emptyList()));
+                (TopicNamingStrategy) DefaultTopicNamingStrategy.create(connectorConfig), new CustomConverterRegistry(Collections.emptyList()),
+                new VitessTaskContext(configuration, connectorConfig));
         decoder = new VStreamOutputMessageDecoder(schema);
     }
 
     @Test
-    public void shouldProcessBeginEvent() throws Exception {
+    protected void shouldProcessBeginEvent() throws Exception {
         // setup fixture
         String expectedShard = "shard";
         Binlogdata.VEvent event = Binlogdata.VEvent.newBuilder()
@@ -89,7 +89,7 @@ public class VStreamOutputMessageDecoderTest {
     }
 
     @Test
-    public void shouldProcessHeartbeatEvent() throws Exception {
+    protected void shouldProcessHeartbeatEvent() throws Exception {
         // setup fixture
         String expectedShard = "shard";
         Binlogdata.VEvent event = Binlogdata.VEvent.newBuilder()
@@ -117,7 +117,7 @@ public class VStreamOutputMessageDecoderTest {
 
     @Test
     @FixFor("DBZ-4667")
-    public void shouldNotProcessBeginEventIfNoVgtid() throws Exception {
+    protected void shouldNotProcessBeginEventIfNoVgtid() throws Exception {
         // setup fixture
         Binlogdata.VEvent event = Binlogdata.VEvent.newBuilder()
                 .setType(Binlogdata.VEventType.BEGIN)
@@ -141,7 +141,7 @@ public class VStreamOutputMessageDecoderTest {
     }
 
     @Test
-    public void shouldProcessCommitEvent() throws Exception {
+    protected void shouldProcessCommitEvent() throws Exception {
         String expectedShard = "shard";
         // setup fixture
         Binlogdata.VEvent event = Binlogdata.VEvent.newBuilder()
@@ -173,7 +173,7 @@ public class VStreamOutputMessageDecoderTest {
 
     @Test
     @FixFor("DBZ-4667")
-    public void shouldNotProcessCommitEventIfNoVgtid() throws Exception {
+    protected void shouldNotProcessCommitEventIfNoVgtid() throws Exception {
         // setup fixture
         Binlogdata.VEvent event = Binlogdata.VEvent.newBuilder()
                 .setType(Binlogdata.VEventType.COMMIT)
@@ -197,7 +197,7 @@ public class VStreamOutputMessageDecoderTest {
     }
 
     @Test
-    public void shouldProcessDdlEvent() throws Exception {
+    protected void shouldProcessDdlEvent() throws Exception {
         // setup fixture
         Binlogdata.VEvent event = Binlogdata.VEvent.newBuilder()
                 .setType(Binlogdata.VEventType.DDL)
@@ -222,7 +222,7 @@ public class VStreamOutputMessageDecoderTest {
     }
 
     @Test
-    public void shouldProcessOtherEvent() throws Exception {
+    protected void shouldProcessOtherEvent() throws Exception {
         // setup fixture
         Binlogdata.VEvent event = Binlogdata.VEvent.newBuilder()
                 .setType(Binlogdata.VEventType.OTHER)
@@ -246,19 +246,18 @@ public class VStreamOutputMessageDecoderTest {
     }
 
     @Test
-    public void shouldProcessFieldEventExcludeKeyspaceFromTableName() throws Exception {
+    protected void shouldProcessFieldEventExcludeKeyspaceFromTableName() throws Exception {
         // exercise SUT
         Configuration configuration = TestHelper.defaultConfig().with(
                 VitessConnectorConfig.EXCLUDE_KEYSPACE_FROM_TABLE_NAME, true)
                 .build();
         VitessConnectorConfig connectorConfig = new VitessConnectorConfig(configuration);
-        DebeziumOpenLineageEmitter.init(configuration.asMap(), "test_server");
 
         VitessDatabaseSchema schema = new VitessDatabaseSchema(
                 connectorConfig,
                 SchemaNameAdjuster.create(),
                 (TopicNamingStrategy) DefaultTopicNamingStrategy.create(connectorConfig),
-                new CustomConverterRegistry(Collections.emptyList()));
+                new CustomConverterRegistry(Collections.emptyList()), new VitessTaskContext(configuration, connectorConfig));
         VStreamOutputMessageDecoder decoder = new VStreamOutputMessageDecoder(schema);
         decoder.processMessage(TestHelper.defaultFieldEventExcludeKeyspaceFromTableName(),
                 null, null, false);
@@ -275,7 +274,7 @@ public class VStreamOutputMessageDecoderTest {
     }
 
     @Test
-    public void shouldProcessFieldEvent() throws Exception {
+    protected void shouldProcessFieldEvent() throws Exception {
         // exercise SUT
         decoder.processMessage(TestHelper.defaultFieldEvent(), null, null, false);
         Table table = schema.tableFor(TestHelper.defaultTableId());
@@ -291,7 +290,7 @@ public class VStreamOutputMessageDecoderTest {
     }
 
     @Test
-    public void shouldProcessFieldEventWithEnumSetStringsFlagDisabledAndNoCopy() throws Exception {
+    protected void shouldProcessFieldEventWithEnumSetStringsFlagDisabledAndNoCopy() throws Exception {
         // exercise SUT
         List<TestHelper.ColumnValue> columnValues = List.of(new TestHelper.ColumnValue("enum", Query.Type.ENUM, Types.VARCHAR, "foo".getBytes(), "foo"));
         Binlogdata.VEvent event = TestHelper.newFieldEvent(columnValues, TestHelper.TEST_SHARD, TestHelper.TEST_UNSHARDED_KEYSPACE, false);
@@ -313,7 +312,7 @@ public class VStreamOutputMessageDecoderTest {
     }
 
     @Test
-    public void shouldProcessFieldEventWithEnumSetStringsFlagEnabledAndNoCopy() throws Exception {
+    protected void shouldProcessFieldEventWithEnumSetStringsFlagEnabledAndNoCopy() throws Exception {
         // exercise SUT
         List<TestHelper.ColumnValue> columnValues = List.of(
                 new TestHelper.ColumnValue("enum", Query.Type.ENUM, Types.VARCHAR, "foo".getBytes(), "foo", List.of("foo", "bar"), "enum"),
@@ -335,7 +334,7 @@ public class VStreamOutputMessageDecoderTest {
     }
 
     @Test
-    public void shouldHandleAddColumnPerShard() throws Exception {
+    protected void shouldHandleAddColumnPerShard() throws Exception {
         String shard1 = "-80";
         String shard2 = "80-";
         // exercise SUT
@@ -420,7 +419,7 @@ public class VStreamOutputMessageDecoderTest {
     }
 
     @Test
-    public void shouldHandleRemoveColumnPerShard() throws Exception {
+    protected void shouldHandleRemoveColumnPerShard() throws Exception {
         String shard1 = "-80";
         String shard2 = "80-";
         // exercise SUT
@@ -505,7 +504,7 @@ public class VStreamOutputMessageDecoderTest {
     }
 
     @Test
-    public void shouldThrowExceptionWithDetailedMessageOnRowSchemaMismatch() throws Exception {
+    protected void shouldThrowExceptionWithDetailedMessageOnRowSchemaMismatch() throws Exception {
         // exercise SUT
         decoder.processMessage(TestHelper.defaultFieldEvent(), null, null, false);
         Table table = schema.tableFor(TestHelper.defaultTableId());
@@ -528,7 +527,7 @@ public class VStreamOutputMessageDecoderTest {
     }
 
     @Test
-    public void shouldProcessInsertEvent() throws Exception {
+    protected void shouldProcessInsertEvent() throws Exception {
         // setup fixture
         decoder.processMessage(TestHelper.defaultFieldEvent(), null, null, false);
         schema.tableFor(TestHelper.defaultTableId());
@@ -552,7 +551,7 @@ public class VStreamOutputMessageDecoderTest {
     }
 
     @Test
-    public void shouldProcessDeleteEvent() throws Exception {
+    protected void shouldProcessDeleteEvent() throws Exception {
         // setup fixture
         decoder.processMessage(TestHelper.defaultFieldEvent(), null, null, false);
         schema.tableFor(TestHelper.defaultTableId());
@@ -576,7 +575,7 @@ public class VStreamOutputMessageDecoderTest {
     }
 
     @Test
-    public void shouldProcessUpdateEvent() throws Exception {
+    protected void shouldProcessUpdateEvent() throws Exception {
         // setup fixture
         decoder.processMessage(TestHelper.defaultFieldEvent(), null, null, false);
         schema.tableFor(TestHelper.defaultTableId());
@@ -600,7 +599,7 @@ public class VStreamOutputMessageDecoderTest {
     }
 
     @Test
-    public void shouldSetRowEventsToCommitTimestamp() throws Exception {
+    protected void shouldSetRowEventsToCommitTimestamp() throws Exception {
         // setup fixture
         Long expectedBeginTimestamp = 1L;
         Long expectedCommitTimestamp = 2L;
@@ -662,7 +661,7 @@ public class VStreamOutputMessageDecoderTest {
     }
 
     @Test
-    public void shouldSetOtherEventsToEventTimestamp() throws Exception {
+    protected void shouldSetOtherEventsToEventTimestamp() throws Exception {
         Long expectedEventTimestamp = 1L;
         Long expectedCommitTimestamp = 2L;
         Binlogdata.VEvent otherEvent = Binlogdata.VEvent.newBuilder()

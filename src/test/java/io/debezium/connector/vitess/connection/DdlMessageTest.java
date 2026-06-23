@@ -10,17 +10,17 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.Instant;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * Verify the behavior of {@link DdlMessage}
  *
  * @author Thomas Thornton
  */
-public class DdlMessageTest {
+class DdlMessageTest {
 
     @Test
-    public void shouldSetQuery() {
+    protected void shouldSetQuery() {
         String statement = "ALTER TABLE foo RENAME TO bar";
         String keyspace = "keyspace";
         String shard = "-80";
@@ -29,7 +29,7 @@ public class DdlMessageTest {
     }
 
     @Test
-    public void shouldSetShard() {
+    protected void shouldSetShard() {
         String statement = "ALTER TABLE foo RENAME TO bar";
         String shard = "-80";
         String keyspace = "keyspace";
@@ -38,7 +38,7 @@ public class DdlMessageTest {
     }
 
     @Test
-    public void shouldSetKeyspace() {
+    protected void shouldSetKeyspace() {
         String statement = "ALTER TABLE foo RENAME TO bar";
         String shard = "-80";
         String keyspace = "keyspace";
@@ -47,7 +47,7 @@ public class DdlMessageTest {
     }
 
     @Test
-    public void shouldConvertToString() {
+    protected void shouldConvertToString() {
         String statement = "ALTER TABLE foo RENAME TO bar";
         String shard = "-80";
         String keyspace = "keyspace";
